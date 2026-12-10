@@ -1,26 +1,26 @@
 _base_ = ['../_base_/default_runtime.py']
-use_adversarial_train = True
+# evaluation
+val_evaluator = dict(type='HumanMeshMetric', metric=['pa-mpjpe', 'mpjpe'])
+test_evaluator = val_evaluator
+# optimizers, one for each submodule
+optim_wrapper = dict(
+    constructor='SubmoduleOptimWrapperConstructor',
+    backbone=dict(optimizer=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4)),
+    head=dict(optimizer=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4)))
+model_wrapper_cfg = dict(
+    type='MMSeparateDistributedDataParallel',
+    broadcast_buffers=False,
+    find_unused_parameters=True)
+# learning policy
+param_scheduler = [dict(type='MultiStepLR', milestones=[60, 100], gamma=0.1)]
+train_cfg = dict(by_epoch=True, max_epochs=100, val_interval=10)
+val_cfg = dict(type='HumanMeshValLoop')
+test_cfg = dict(type='HumanMeshTestLoop')
+default_hooks = dict(
+    checkpoint=dict(type='CheckpointHook', interval=10),
+    logger=dict(type='LoggerHook', interval=50))
 
 img_res = 256
-
-# evaluate
-evaluation = dict(interval=10, metric=['pa-mpjpe', 'mpjpe'])
-
-optimizer = dict(
-    backbone=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4),
-    head=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4),
-)
-optimizer_config = dict(grad_clip=None)
-lr_config = dict(policy='step', step=[60, 100], gamma=0.1)
-
-runner = dict(type='EpochBasedRunner', max_epochs=100)
-
-log_config = dict(
-    interval=50, hooks=[
-        dict(type='TextLoggerHook'),
-    ])
-
-checkpoint_config = dict(interval=10)
 
 # model settings
 hrnet_extra = dict(
@@ -65,8 +65,6 @@ hrnet_extra = dict(
     ],
     final_conv_kernel=1,
     return_list=False)
-
-find_unused_parameters = True
 
 model = dict(
     type='SMPLXImageBodyModelEstimator',
@@ -222,10 +220,13 @@ cache_files = {
     'h36m': 'data/cache/h36m_train_smplx.npz'
 }
 
-data = dict(
-    samples_per_gpu=48,  # body 48, head = hand = 64
-    workers_per_gpu=8,
-    train=dict(
+train_dataloader = dict(
+    batch_size=48,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=True),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
         type='MixedDataset',
         configs=[
             dict(
@@ -263,8 +264,15 @@ data = dict(
             ),
         ],
         partition=[0.08, 0.12, 0.8],
-    ),
-    val=dict(
+    ))
+val_dataloader = dict(
+    batch_size=48,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='SMPL',
@@ -275,8 +283,15 @@ data = dict(
         dataset_name='3DPW',
         data_prefix='data',
         pipeline=test_pipeline,
-        ann_file='pw3d_test.npz'),
-    test=dict(
+        ann_file='pw3d_test.npz'))
+test_dataloader = dict(
+    batch_size=48,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='SMPL',
@@ -287,5 +302,4 @@ data = dict(
         dataset_name='3DPW',
         data_prefix='data',
         pipeline=test_pipeline,
-        ann_file='pw3d_test.npz'),
-)
+        ann_file='pw3d_test.npz'))

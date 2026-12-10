@@ -1,22 +1,22 @@
 _base_ = ['../_base_/default_runtime.py']
-use_adversarial_train = True
-
-# evaluate
-evaluation = dict(metric=['pa-mpjpe', 'mpjpe'])
-# optimizer
-optimizer = dict(
-    backbone=dict(type='Adam', lr=0), head=dict(type='Adam', lr=1e-4))
-optimizer_config = dict(grad_clip=dict(max_norm=35, norm_type=2))
+# evaluation
+val_evaluator = dict(type='HumanMeshMetric', metric=['pa-mpjpe', 'mpjpe'])
+test_evaluator = val_evaluator
+# optimizers, one for each submodule
+optim_wrapper = dict(
+    constructor='SubmoduleOptimWrapperConstructor',
+    backbone=dict(optimizer=dict(type='Adam', lr=0)),
+    head=dict(optimizer=dict(type='Adam', lr=1e-4)))
+model_wrapper_cfg = dict(
+    type='MMSeparateDistributedDataParallel',
+    broadcast_buffers=False,
+    find_unused_parameters=False)
 # learning policy
-lr_config = dict(policy='Fixed', by_epoch=False)
-runner = dict(type='EpochBasedRunner', max_epochs=20)
-
-log_config = dict(
-    interval=50,
-    hooks=[
-        dict(type='TextLoggerHook'),
-        # dict(type='TensorboardLoggerHook')
-    ])
+param_scheduler = []
+train_cfg = dict(by_epoch=True, max_epochs=20, val_interval=1)
+val_cfg = dict(type='HumanMeshValLoop')
+test_cfg = dict(type='HumanMeshTestLoop')
+default_hooks = dict(logger=dict(type='LoggerHook', interval=50))
 
 img_res = 224
 
@@ -156,10 +156,13 @@ cache_files = {
     'mpii': 'data/cache/spin_mpii_train_smpl_49.npz',
     'coco': 'data/cache/spin_coco_2014_train_smpl_49.npz',
 }
-data = dict(
-    samples_per_gpu=128,
-    workers_per_gpu=2,
-    train=dict(
+train_dataloader = dict(
+    batch_size=128,
+    num_workers=2,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=True),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
         type='MixedDataset',
         configs=[
             dict(
@@ -211,8 +214,15 @@ data = dict(
                 cache_data_path=cache_files['coco'],
                 ann_file='spin_coco_2014_train.npz'),
         ],
-        partition=[0.35, 0.15, 0.1, 0.10, 0.10, 0.2]),
-    test=dict(
+        partition=[0.35, 0.15, 0.1, 0.10, 0.10, 0.2]))
+test_dataloader = dict(
+    batch_size=128,
+    num_workers=2,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='GenderedSMPL',
@@ -223,5 +233,5 @@ data = dict(
         dataset_name='pw3d',
         data_prefix='data',
         pipeline=test_pipeline,
-        ann_file='pw3d_test.npz'),
-)
+        ann_file='pw3d_test.npz'))
+val_dataloader = test_dataloader

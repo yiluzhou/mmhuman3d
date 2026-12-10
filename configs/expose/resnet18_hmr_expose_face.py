@@ -1,30 +1,28 @@
 _base_ = ['../_base_/default_runtime.py']
-use_adversarial_train = True
+# evaluation
+val_evaluator = dict(type='HumanMeshMetric', metric=['3DRMSE'])
+test_evaluator = val_evaluator
+# optimizers, one for each submodule
+optim_wrapper = dict(
+    constructor='SubmoduleOptimWrapperConstructor',
+    backbone=dict(optimizer=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4)),
+    head=dict(optimizer=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4)))
+model_wrapper_cfg = dict(
+    type='MMSeparateDistributedDataParallel',
+    broadcast_buffers=False,
+    find_unused_parameters=True)
+# learning policy
+param_scheduler = [dict(type='MultiStepLR', milestones=[60, 100], gamma=0.1)]
+train_cfg = dict(by_epoch=True, max_epochs=100, val_interval=10)
+val_cfg = dict(type='HumanMeshValLoop')
+test_cfg = dict(type='HumanMeshTestLoop')
+default_hooks = dict(
+    checkpoint=dict(type='CheckpointHook', interval=10),
+    logger=dict(type='LoggerHook', interval=50))
 
 img_res = 256
 
-# evaluate
-evaluation = dict(interval=10, metric=['3DRMSE'])
-
-optimizer = dict(
-    backbone=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4),
-    head=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4),
-)
-optimizer_config = dict(grad_clip=None)
-lr_config = dict(policy='step', step=[60, 100], gamma=0.1)
-
-runner = dict(type='EpochBasedRunner', max_epochs=100)
-
-log_config = dict(
-    interval=50, hooks=[
-        dict(type='TextLoggerHook'),
-    ])
-
-checkpoint_config = dict(interval=10)
-
 # model settings
-
-find_unused_parameters = True
 
 model = dict(
     type='SMPLXImageBodyModelEstimator',
@@ -150,10 +148,13 @@ inference_pipeline = [
 cache_files = {
     'ffhq': 'data/cache/ffhq_train_flame.npz',
 }
-data = dict(
-    samples_per_gpu=64,  # body 48, head = hand = 64
-    workers_per_gpu=8,
-    train=dict(
+train_dataloader = dict(
+    batch_size=64,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=True),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
         type=dataset_type,
         pipeline=train_pipeline,
         dataset_name='ffhq',
@@ -162,8 +163,15 @@ data = dict(
         convention='flame',
         num_betas=100,
         num_expression=50,
-        cache_data_path=cache_files['ffhq']),
-    val=dict(
+        cache_data_path=cache_files['ffhq']))
+val_dataloader = dict(
+    batch_size=64,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='flamelayer',
@@ -179,8 +187,15 @@ data = dict(
         data_prefix='data',
         pipeline=test_pipeline,
         ann_file='stirling_ESRC3D_HQ.npz',
-        convention='face3d'),
-    test=dict(
+        convention='face3d'))
+test_dataloader = dict(
+    batch_size=64,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='flamelayer',
@@ -196,5 +211,4 @@ data = dict(
         data_prefix='data',
         pipeline=test_pipeline,
         ann_file='stirling_ESRC3D_HQ.npz',
-        convention='face3d'),
-)
+        convention='face3d'))

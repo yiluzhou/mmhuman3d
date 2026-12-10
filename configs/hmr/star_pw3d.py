@@ -1,22 +1,22 @@
 _base_ = ['../_base_/default_runtime.py']
-use_adversarial_train = True
-
-# evaluate
-evaluation = dict(metric=['pa-mpjpe', 'mpjpe'])
-# optimizer
-optimizer = dict(
-    backbone=dict(type='Adam', lr=2.5e-4), head=dict(type='Adam', lr=2.5e-4))
-optimizer_config = dict(grad_clip=None)
+# evaluation
+val_evaluator = dict(type='HumanMeshMetric', metric=['pa-mpjpe', 'mpjpe'])
+test_evaluator = val_evaluator
+# optimizers, one for each submodule
+optim_wrapper = dict(
+    constructor='SubmoduleOptimWrapperConstructor',
+    backbone=dict(optimizer=dict(type='Adam', lr=2.5e-4)),
+    head=dict(optimizer=dict(type='Adam', lr=2.5e-4)))
+model_wrapper_cfg = dict(
+    type='MMSeparateDistributedDataParallel',
+    broadcast_buffers=False,
+    find_unused_parameters=False)
 # learning policy
-lr_config = dict(policy='Fixed', by_epoch=False)
-runner = dict(type='EpochBasedRunner', max_epochs=100)
-
-log_config = dict(
-    interval=50,
-    hooks=[
-        dict(type='TextLoggerHook'),
-        # dict(type='TensorboardLoggerHook')
-    ])
+param_scheduler = []
+train_cfg = dict(by_epoch=True, max_epochs=100, val_interval=1)
+val_cfg = dict(type='HumanMeshValLoop')
+test_cfg = dict(type='HumanMeshTestLoop')
+default_hooks = dict(logger=dict(type='LoggerHook', interval=50))
 
 img_res = 224
 
@@ -95,10 +95,13 @@ inference_pipeline = [
         meta_keys=['image_path', 'center', 'scale', 'rotation', 'origin_img'])
 ]
 
-data = dict(
-    samples_per_gpu=32,
-    workers_per_gpu=1,
-    train=dict(
+train_dataloader = dict(
+    batch_size=32,
+    num_workers=1,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=True),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
         type='MixedDataset',
         configs=[
             dict(
@@ -124,8 +127,15 @@ data = dict(
                 ann_file='h36m_train_new.npz'),
         ],
         partition=[0.4, 0.3, 0.3],
-    ),
-    val=dict(
+    ))
+val_dataloader = dict(
+    batch_size=32,
+    num_workers=1,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         dataset_name='h36m',
         body_model=dict(
@@ -136,8 +146,15 @@ data = dict(
         data_prefix='data',
         pipeline=test_pipeline,
         convention='star',
-        ann_file='h36m_test.npz'),
-    test=dict(
+        ann_file='h36m_test.npz'))
+test_dataloader = dict(
+    batch_size=32,
+    num_workers=1,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         dataset_name='h36m',
         body_model=dict(
@@ -148,5 +165,4 @@ data = dict(
         data_prefix='data',
         pipeline=test_pipeline,
         convention='star',
-        ann_file='h36m_test.npz'),
-)
+        ann_file='h36m_test.npz'))

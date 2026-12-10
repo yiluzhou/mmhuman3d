@@ -1,30 +1,28 @@
 _base_ = ['../_base_/default_runtime.py']
-use_adversarial_train = True
+# evaluation
+val_evaluator = dict(type='HumanMeshMetric', metric=['pa-mpjpe', 'pa-pve'])
+test_evaluator = val_evaluator
+# optimizers, one for each submodule
+optim_wrapper = dict(
+    constructor='SubmoduleOptimWrapperConstructor',
+    backbone=dict(optimizer=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4)),
+    head=dict(optimizer=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4)))
+model_wrapper_cfg = dict(
+    type='MMSeparateDistributedDataParallel',
+    broadcast_buffers=False,
+    find_unused_parameters=True)
+# learning policy
+param_scheduler = [dict(type='MultiStepLR', milestones=[60, 100], gamma=0.1)]
+train_cfg = dict(by_epoch=True, max_epochs=100, val_interval=10)
+val_cfg = dict(type='HumanMeshValLoop')
+test_cfg = dict(type='HumanMeshTestLoop')
+default_hooks = dict(
+    checkpoint=dict(type='CheckpointHook', interval=10),
+    logger=dict(type='LoggerHook', interval=50))
 
 img_res = 224
 
-# evaluate
-evaluation = dict(interval=10, metric=['pa-mpjpe', 'pa-pve'])
-
-optimizer = dict(
-    backbone=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4),
-    head=dict(type='Adam', lr=1.0e-4, weight_decay=1.0e-4),
-)
-optimizer_config = dict(grad_clip=None)
-lr_config = dict(policy='step', step=[60, 100], gamma=0.1)
-
-runner = dict(type='EpochBasedRunner', max_epochs=100)
-
-log_config = dict(
-    interval=50, hooks=[
-        dict(type='TextLoggerHook'),
-    ])
-
-checkpoint_config = dict(interval=10)
-
 # model settings
-
-find_unused_parameters = True
 
 model = dict(
     type='SMPLXImageBodyModelEstimator',
@@ -148,10 +146,13 @@ inference_pipeline = [
 cache_files = {
     'freihand': 'data/cache/freihand_train_mano.npz',
 }
-data = dict(
-    samples_per_gpu=64,  # body 48, head = hand = 64
-    workers_per_gpu=8,
-    train=dict(
+train_dataloader = dict(
+    batch_size=64,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=True),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
         type=dataset_type,
         pipeline=train_pipeline,
         dataset_name='FreiHand',
@@ -160,8 +161,15 @@ data = dict(
         convention='mano',
         num_betas=10,
         num_expression=10,
-        cache_data_path=cache_files['freihand']),
-    val=dict(
+        cache_data_path=cache_files['freihand']))
+val_dataloader = dict(
+    batch_size=64,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='MANOLayer',
@@ -174,8 +182,15 @@ data = dict(
         pipeline=test_pipeline,
         ann_file='freihand_val.npz',
         convention='mano',
-    ),
-    test=dict(
+    ))
+test_dataloader = dict(
+    batch_size=64,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='MANOLayer',
@@ -188,5 +203,4 @@ data = dict(
         pipeline=test_pipeline,
         ann_file='freihand_test.npz',
         convention='mano',
-    ),
-)
+    ))

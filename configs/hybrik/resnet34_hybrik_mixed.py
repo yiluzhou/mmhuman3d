@@ -1,20 +1,17 @@
 _base_ = ['../_base_/default_runtime.py']
 
-# evaluate
-evaluation = dict(metric=['pa-mpjpe', 'mpjpe'])
+# evaluation
+val_evaluator = dict(type='HumanMeshMetric', metric=['pa-mpjpe', 'mpjpe'])
+test_evaluator = val_evaluator
 # optimizer
-optimizer = dict(type='Adam', lr=1e-3, weight_decay=0)
-optimizer_config = dict(grad_clip=None)
+optim_wrapper = dict(
+    type='OptimWrapper', optimizer=dict(type='Adam', lr=1e-3, weight_decay=0))
 # learning policy
-lr_config = dict(policy='step', step=[180, 240])
-runner = dict(type='EpochBasedRunner', max_epochs=400)
-
-log_config = dict(
-    interval=50,
-    hooks=[
-        dict(type='TextLoggerHook'),
-        #    dict(type='TensorboardLoggerHook')
-    ])
+param_scheduler = [dict(type='MultiStepLR', milestones=[180, 240], gamma=0.1)]
+train_cfg = dict(by_epoch=True, max_epochs=400, val_interval=1)
+val_cfg = dict(type='HumanMeshValLoop')
+test_cfg = dict(type='HumanMeshTestLoop')
+default_hooks = dict(logger=dict(type='LoggerHook', interval=50))
 
 img_res = 256
 
@@ -140,10 +137,13 @@ test_hp3d_pipeline = [
         meta_keys=['center', 'scale', 'rotation', 'image_path'])
 ]
 
-data = dict(
-    samples_per_gpu=32,
-    workers_per_gpu=1,
-    train=dict(
+train_dataloader = dict(
+    batch_size=32,
+    num_workers=1,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=True),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
         type='MixedDataset',
         configs=[
             dict(
@@ -165,21 +165,34 @@ data = dict(
                 pipeline=train_pipeline,
                 ann_file='hybrik_coco_2017_train.npz'),
         ],
-        partition=[0.4, 0.1, 0.5]),
-    test=dict(
+        partition=[0.4, 0.1, 0.5]))
+val_dataloader = dict(
+    batch_size=32,
+    num_workers=1,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='GenderedSMPL', model_path='data/body_models/smpl'),
         dataset_name='pw3d',
         data_prefix='data',
         pipeline=test_pipeline,
-        ann_file='hybrik_pw3d_test.npz'),
-    val=dict(
+        ann_file='hybrik_pw3d_test.npz'))
+test_dataloader = dict(
+    batch_size=32,
+    num_workers=1,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='GenderedSMPL', model_path='data/body_models/smpl'),
         dataset_name='pw3d',
         data_prefix='data',
         pipeline=test_pipeline,
-        ann_file='hybrik_pw3d_test.npz'),
-)
+        ann_file='hybrik_pw3d_test.npz'))

@@ -1,27 +1,24 @@
 _base_ = ['../../_base_/default_runtime.py']
-use_adversarial_train = True
-
-# evaluate
-evaluation = dict(interval=6, metric=['pa-mpjpe', 'mpjpe'])
+# evaluation
+val_evaluator = dict(type='HumanMeshMetric', metric=['pa-mpjpe', 'mpjpe'])
+test_evaluator = val_evaluator
+# optimizers, one for each submodule
+optim_wrapper = dict(
+    constructor='SubmoduleOptimWrapperConstructor',
+    backbone=dict(optimizer=dict(type='Adam', lr=5.0e-5)),
+    head=dict(optimizer=dict(type='Adam', lr=5.0e-5)))
+model_wrapper_cfg = dict(
+    type='MMSeparateDistributedDataParallel',
+    broadcast_buffers=False,
+    find_unused_parameters=True)
+# learning policy
+param_scheduler = []
+train_cfg = dict(by_epoch=True, max_epochs=10, val_interval=6)
+val_cfg = dict(type='HumanMeshValLoop')
+test_cfg = dict(type='HumanMeshTestLoop')
+default_hooks = dict(logger=dict(type='LoggerHook', interval=50))
 
 img_res = 224
-
-# optimizer
-optimizer = dict(
-    backbone=dict(type='Adam', lr=5.0e-5),
-    head=dict(type='Adam', lr=5.0e-5),
-)
-optimizer_config = dict(grad_clip=None)
-# learning policy
-lr_config = dict(policy='Fixed', by_epoch=False)
-runner = dict(type='EpochBasedRunner', max_epochs=10)
-
-log_config = dict(
-    interval=50, hooks=[
-        dict(type='TextLoggerHook'),
-    ])
-
-checkpoint_config = dict(interval=1)
 
 # model settings
 width = 32
@@ -70,8 +67,6 @@ hrnet_extra = dict(
     final_conv_kernel=1,
     return_list=False,
 )
-
-find_unused_parameters = True
 
 model = dict(
     type='ImageBodyModelEstimator',
@@ -174,10 +169,13 @@ cache_files = {
     'coco': 'data/cache/coco_2014_train_smpl_24.npz',
     'gta': 'data/cache/gta_human_4x_smpl_24.npz'
 }
-data = dict(
-    samples_per_gpu=32,
-    workers_per_gpu=2,
-    train=dict(
+train_dataloader = dict(
+    batch_size=32,
+    num_workers=2,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=True),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
         type='MixedDataset',
         configs=[
             dict(
@@ -230,8 +228,15 @@ data = dict(
                 ann_file='gta_human_4x.npz'),
         ],
         partition=[0.5, 0.233, 0.046, 0.021, 0.2, 1.0],
-        num_data=100000),
-    test=dict(
+        num_data=100000))
+val_dataloader = dict(
+    batch_size=32,
+    num_workers=2,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='GenderedSMPL',
@@ -242,8 +247,15 @@ data = dict(
         dataset_name='pw3d',
         data_prefix='data',
         pipeline=test_pipeline,
-        ann_file='pw3d_test.npz'),
-    val=dict(
+        ann_file='pw3d_test.npz'))
+test_dataloader = dict(
+    batch_size=32,
+    num_workers=2,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='GenderedSMPL',
@@ -254,5 +266,4 @@ data = dict(
         dataset_name='pw3d',
         data_prefix='data',
         pipeline=test_pipeline,
-        ann_file='pw3d_test.npz'),
-)
+        ann_file='pw3d_test.npz'))

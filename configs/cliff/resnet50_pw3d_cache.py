@@ -1,25 +1,22 @@
 _base_ = ['../_base_/default_runtime.py']
-use_adversarial_train = True
-
-# evaluate
-evaluation = dict(metric=['pa-mpjpe', 'mpjpe'])
-# optimizer
-optimizer = dict(
-    backbone=dict(type='Adam', lr=3e-4),
-    head=dict(type='Adam', lr=3e-4),
-    # disc=dict(type='Adam', lr=1e-4)
-)
-optimizer_config = dict(grad_clip=2.0)
+# evaluation
+val_evaluator = dict(type='HumanMeshMetric', metric=['pa-mpjpe', 'mpjpe'])
+test_evaluator = val_evaluator
+# optimizers, one for each submodule
+optim_wrapper = dict(
+    constructor='SubmoduleOptimWrapperConstructor',
+    backbone=dict(optimizer=dict(type='Adam', lr=3e-4)),
+    head=dict(optimizer=dict(type='Adam', lr=3e-4)))
+model_wrapper_cfg = dict(
+    type='MMSeparateDistributedDataParallel',
+    broadcast_buffers=False,
+    find_unused_parameters=False)
 # learning policy
-lr_config = dict(policy='step', gamma=0.1, step=[100])
-runner = dict(type='EpochBasedRunner', max_epochs=250)
-
-log_config = dict(
-    interval=50,
-    hooks=[
-        dict(type='TextLoggerHook'),
-        # dict(type='TensorboardLoggerHook')
-    ])
+param_scheduler = [dict(type='MultiStepLR', milestones=[100], gamma=0.1)]
+train_cfg = dict(by_epoch=True, max_epochs=250, val_interval=1)
+val_cfg = dict(type='HumanMeshValLoop')
+test_cfg = dict(type='HumanMeshTestLoop')
+default_hooks = dict(logger=dict(type='LoggerHook', interval=50))
 
 img_resolution = (192, 256)
 
@@ -141,10 +138,13 @@ cache_files = {
     'cliff_mpii': 'data/cache/cliff_mpii_train_smpl_54.npz',
     'pw3d': 'data/cache/pw3d_train_smpl_54.npz',
 }
-data = dict(
-    samples_per_gpu=64,
-    workers_per_gpu=2,
-    train=dict(
+train_dataloader = dict(
+    batch_size=64,
+    num_workers=2,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=True),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
         type='AdversarialDataset',
         train_dataset=dict(
             type='MixedDataset',
@@ -197,8 +197,15 @@ data = dict(
             dataset_name='cmu_mosh',
             data_prefix='data',
             pipeline=train_adv_pipeline,
-            ann_file='cmu_mosh.npz')),
-    val=dict(
+            ann_file='cmu_mosh.npz')))
+val_dataloader = dict(
+    batch_size=64,
+    num_workers=2,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='GenderedSMPL',
@@ -209,8 +216,15 @@ data = dict(
         dataset_name='pw3d',
         data_prefix='data',
         pipeline=test_pipeline,
-        ann_file='pw3d_test.npz'),
-    test=dict(
+        ann_file='pw3d_test.npz'))
+test_dataloader = dict(
+    batch_size=64,
+    num_workers=2,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    collate_fn=dict(type='human_collate'),
+    dataset=dict(
+        test_mode=True,
         type=dataset_type,
         body_model=dict(
             type='GenderedSMPL',
@@ -221,5 +235,4 @@ data = dict(
         dataset_name='pw3d',
         data_prefix='data',
         pipeline=test_pipeline,
-        ann_file='pw3d_test.npz'),
-)
+        ann_file='pw3d_test.npz'))
