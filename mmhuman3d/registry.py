@@ -7,48 +7,68 @@ The components of the models (backbones, necks, heads, losses, body models,
 ``mmhuman3d.models``, because names such as ``L1Loss`` are used by several
 packages.
 """
-from mmengine.registry import DATASETS as MMENGINE_DATASETS
-from mmengine.registry import FUNCTIONS as MMENGINE_FUNCTIONS
-from mmengine.registry import LOOPS as MMENGINE_LOOPS
-from mmengine.registry import METRICS as MMENGINE_METRICS
-from mmengine.registry import MODELS as MMENGINE_MODELS
-from mmengine.registry import \
-    OPTIM_WRAPPER_CONSTRUCTORS as MMENGINE_OPTIM_WRAPPER_CONSTRUCTORS
-from mmengine.registry import TRANSFORMS as MMENGINE_TRANSFORMS
-from mmengine.registry import Registry
+from mmengine import registry as _mmengine
 
-MODELS = Registry(
-    'model',
-    parent=MMENGINE_MODELS,
-    scope='mmhuman3d',
-    locations=['mmhuman3d.models.architectures.builder'])
-DATASETS = Registry(
-    'dataset',
-    parent=MMENGINE_DATASETS,
-    scope='mmhuman3d',
-    locations=['mmhuman3d.data.datasets'])
-TRANSFORMS = Registry(
-    'transform',
-    parent=MMENGINE_TRANSFORMS,
-    scope='mmhuman3d',
-    locations=['mmhuman3d.data.datasets.pipelines'])
-FUNCTIONS = Registry(
-    'function',
-    parent=MMENGINE_FUNCTIONS,
-    scope='mmhuman3d',
-    locations=['mmhuman3d.data.datasets.builder'])
-LOOPS = Registry(
-    'loop',
-    parent=MMENGINE_LOOPS,
-    scope='mmhuman3d',
-    locations=['mmhuman3d.engine'])
-METRICS = Registry(
-    'metric',
-    parent=MMENGINE_METRICS,
-    scope='mmhuman3d',
-    locations=['mmhuman3d.core.evaluation.metrics'])
-OPTIM_WRAPPER_CONSTRUCTORS = Registry(
-    'optim_wrapper_constructor',
-    parent=MMENGINE_OPTIM_WRAPPER_CONSTRUCTORS,
-    scope='mmhuman3d',
-    locations=['mmhuman3d.core.optimizer.builder'])
+
+def _child(name, root, location):
+    return _mmengine.Registry(
+        name, parent=root, scope='mmhuman3d', locations=[location])
+
+
+RUNNERS = _child('runner', _mmengine.RUNNERS,
+                 'mmhuman3d.engine')
+LOOPS = _child('loop', _mmengine.LOOPS,
+               'mmhuman3d.engine')
+HOOKS = _child('hook', _mmengine.HOOKS,
+               'mmhuman3d.engine')
+LOG_PROCESSORS = _child('log_processor', _mmengine.LOG_PROCESSORS,
+                        'mmhuman3d.engine')
+DATASETS = _child('dataset', _mmengine.DATASETS,
+                  'mmhuman3d.data.datasets')
+DATA_SAMPLERS = _child('data sampler', _mmengine.DATA_SAMPLERS,
+                       'mmhuman3d.data.datasets')
+TRANSFORMS = _child('transform', _mmengine.TRANSFORMS,
+                    'mmhuman3d.data.datasets.pipelines')
+FUNCTIONS = _child('function', _mmengine.FUNCTIONS,
+                   'mmhuman3d.data.datasets.builder')
+MODELS = _child('model', _mmengine.MODELS,
+                'mmhuman3d.models.architectures.builder')
+MODEL_WRAPPERS = _child('model_wrapper', _mmengine.MODEL_WRAPPERS,
+                        'mmhuman3d.models.architectures.builder')
+OPTIMIZERS = _child('optimizer', _mmengine.OPTIMIZERS,
+                    'mmhuman3d.core.optimizer')
+OPTIM_WRAPPERS = _child('optim_wrapper', _mmengine.OPTIM_WRAPPERS,
+                        'mmhuman3d.core.optimizer')
+OPTIM_WRAPPER_CONSTRUCTORS = _child('optimizer wrapper constructor', _mmengine.OPTIM_WRAPPER_CONSTRUCTORS,
+                                    'mmhuman3d.core.optimizer')
+PARAM_SCHEDULERS = _child('parameter scheduler', _mmengine.PARAM_SCHEDULERS,
+                          'mmhuman3d.core.optimizer')
+EVALUATOR = _child('evaluator', _mmengine.EVALUATOR,
+                   'mmhuman3d.core.evaluation')
+METRICS = _child('metric', _mmengine.METRICS,
+                 'mmhuman3d.core.evaluation')
+VISUALIZERS = _child('visualizer', _mmengine.VISUALIZERS,
+                     'mmhuman3d.engine')
+VISBACKENDS = _child('vis_backend', _mmengine.VISBACKENDS,
+                     'mmhuman3d.engine')
+
+__all__ = [
+    'RUNNERS',
+    'LOOPS',
+    'HOOKS',
+    'LOG_PROCESSORS',
+    'DATASETS',
+    'DATA_SAMPLERS',
+    'TRANSFORMS',
+    'FUNCTIONS',
+    'MODELS',
+    'MODEL_WRAPPERS',
+    'OPTIMIZERS',
+    'OPTIM_WRAPPERS',
+    'OPTIM_WRAPPER_CONSTRUCTORS',
+    'PARAM_SCHEDULERS',
+    'EVALUATOR',
+    'METRICS',
+    'VISUALIZERS',
+    'VISBACKENDS',
+]

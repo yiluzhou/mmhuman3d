@@ -143,7 +143,7 @@ train_dataloader = dict(
     num_workers=2,
     persistent_workers=True,
     sampler=dict(type='DefaultSampler', shuffle=True),
-    collate_fn=dict(type='human_collate'),
+    collate_fn=dict(type='mmhuman3d.human_collate'),
     dataset=dict(
         type='AdversarialDataset',
         train_dataset=dict(
@@ -203,7 +203,7 @@ val_dataloader = dict(
     num_workers=2,
     persistent_workers=True,
     sampler=dict(type='DefaultSampler', shuffle=False),
-    collate_fn=dict(type='human_collate'),
+    collate_fn=dict(type='mmhuman3d.human_collate'),
     dataset=dict(
         test_mode=True,
         type=dataset_type,
@@ -222,7 +222,7 @@ test_dataloader = dict(
     num_workers=2,
     persistent_workers=True,
     sampler=dict(type='DefaultSampler', shuffle=False),
-    collate_fn=dict(type='human_collate'),
+    collate_fn=dict(type='mmhuman3d.human_collate'),
     dataset=dict(
         test_mode=True,
         type=dataset_type,
