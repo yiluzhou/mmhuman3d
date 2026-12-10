@@ -240,27 +240,27 @@ class SMPLXBodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
 
         loss, log_vars = self._parse_losses(losses)
         if self.backbone is not None:
-            optimizer['backbone'].zero_grad()
+            optimizer['backbone'].zero_grad(set_to_none=False)
         if self.neck is not None:
-            optimizer['neck'].zero_grad()
+            optimizer['neck'].zero_grad(set_to_none=False)
         if self.head is not None:
-            optimizer['head'].zero_grad()
+            optimizer['head'].zero_grad(set_to_none=False)
 
         if self.apply_hand_model:
             if self.hand_backbone is not None:
-                optimizer['hand_backbone'].zero_grad()
+                optimizer['hand_backbone'].zero_grad(set_to_none=False)
             if self.hand_neck is not None:
-                optimizer['hand_neck'].zero_grad()
+                optimizer['hand_neck'].zero_grad(set_to_none=False)
             if self.hand_head is not None:
-                optimizer['hand_head'].zero_grad()
+                optimizer['hand_head'].zero_grad(set_to_none=False)
 
         if self.apply_face_model:
             if self.face_backbone is not None:
-                optimizer['face_backbone'].zero_grad()
+                optimizer['face_backbone'].zero_grad(set_to_none=False)
             if self.face_neck is not None:
-                optimizer['face_neck'].zero_grad()
+                optimizer['face_neck'].zero_grad(set_to_none=False)
             if self.face_head is not None:
-                optimizer['face_head'].zero_grad()
+                optimizer['face_head'].zero_grad(set_to_none=False)
 
         loss.backward()
         if self.backbone is not None:

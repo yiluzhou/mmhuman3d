@@ -171,8 +171,11 @@ class BodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
             losses.update(adv_loss)
 
         loss, log_vars = self._parse_losses(losses)
+        # zero the gradients instead of removing them: the discriminator gets
+        # no gradient from this loss, and its optimizer step below continues
+        # with the running averages, as with the PyTorch 1.x default
         for key in optimizer.keys():
-            optimizer[key].zero_grad()
+            optimizer[key].zero_grad(set_to_none=False)
         loss.backward()
         for key in optimizer.keys():
             optimizer[key].step()
@@ -380,7 +383,7 @@ class BodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
             fake_score, target_is_real=False, is_disc=True)
         loss_disc, log_vars_d = self._parse_losses(disc_losses)
 
-        optimizer['disc'].zero_grad()
+        optimizer['disc'].zero_grad(set_to_none=False)
         loss_disc.backward()
         optimizer['disc'].step()
 
