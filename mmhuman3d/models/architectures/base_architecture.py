@@ -3,14 +3,18 @@ from collections import OrderedDict
 
 import torch
 import torch.distributed as dist
-from mmengine.model import BaseModule
+from mmengine.model import BaseModel
 
 
-class BaseArchitecture(BaseModule, metaclass=ABCMeta):
-    """Base class for mmhuman3d architecture."""
+class BaseArchitecture(BaseModel, metaclass=ABCMeta):
+    """Base class for mmhuman3d architecture.
+
+    A batch is the dict of :func:`human_collate`; the data preprocessor only
+    moves it to the device of the model.
+    """
 
     def __init__(self, init_cfg=None):
-        super(BaseArchitecture, self).__init__(init_cfg)
+        super(BaseArchitecture, self).__init__(init_cfg=init_cfg)
 
     @abstractmethod
     def forward_train(self, **kwargs):
@@ -54,54 +58,53 @@ class BaseArchitecture(BaseModule, metaclass=ABCMeta):
 
         return loss, log_vars
 
-    def train_step(self, data, optimizer):
-        """The iteration step during training.
-        This method defines an iteration step during training, except for the
-        back propagation and optimizer updating, which are done in an optimizer
-        hook. Note that in some complicated cases or models, the whole process
-        including back propagation and optimizer updating is also defined in
-        this method, such as GAN.
+    def train_step(self, data, optim_wrapper):
+        """Run one training iteration: forward, backward and optimizer step.
+
+        Models with several optimizers (adversarial training) override this
+        method.
+
         Args:
             data (dict): The output of dataloader.
-            optimizer (:obj:`torch.optim.Optimizer` | dict): The optimizer of
-                runner is passed to ``train_step()``. This argument is unused
-                and reserved.
+            optim_wrapper (:obj:`mmengine.optim.OptimWrapper`): The optimizer
+                wrapper of the model.
+
         Returns:
-            dict: It should contain at least 3 keys: ``loss``, ``log_vars``, \
-                ``num_samples``.
-                - ``loss`` is a tensor for back propagation, which can be a
-                  weighted sum of multiple losses.
-                - ``log_vars`` contains all the variables to be sent to the
-                  logger.
-                - ``num_samples`` indicates the batch size (when the model is
-                  DDP, it means the batch size on each GPU), which is used for
-                  averaging the logs.
+            dict[str, float]: The losses for the logger.
         """
-        losses = self(**data)
-        loss, log_vars = self._parse_losses(losses)
+        with optim_wrapper.optim_context(self):
+            data = self.data_preprocessor(data, True)
+            losses = self(**data, mode='loss')
+            loss, log_vars = self._parse_losses(losses)
+        optim_wrapper.update_params(loss)
+        return log_vars
 
-        outputs = dict(
-            loss=loss, log_vars=log_vars, num_samples=len(data['img_metas']))
+    def val_step(self, data):
+        """Predict a batch.
 
-        return outputs
-
-    def val_step(self, data, optimizer=None):
-        """The iteration step during validation.
-
-        This method shares the same signature as :func:`train_step`, but used
-        during val epochs. Note that the evaluation after training epochs is
-        not implemented with this method, but an evaluation hook.
+        Returns:
+            list[dict]: The predictions of the batch as a list, which
+                :class:`mmengine.evaluator.Evaluator` passes to the metrics.
         """
-        losses = self(**data)
-        loss, log_vars = self._parse_losses(losses)
+        data = self.data_preprocessor(data, False)
+        results = self(**data, mode='predict')
+        return results if isinstance(results, list) else [results]
 
-        outputs = dict(
-            loss=loss, log_vars=log_vars, num_samples=len(data['img_metas']))
+    def test_step(self, data):
+        """Same as :meth:`val_step`."""
+        return self.val_step(data)
 
-        return outputs
+    def forward(self, mode=None, **kwargs):
+        """Compute the losses or the predictions.
 
-    def forward(self, **kwargs):
-        if self.training:
+        Args:
+            mode (str, optional): ``'loss'`` or ``'predict'``. By default
+                ``'loss'`` in training mode and ``'predict'`` otherwise.
+        """
+        if mode is None:
+            mode = 'loss' if self.training else 'predict'
+        if mode == 'loss':
             return self.forward_train(**kwargs)
-        else:
+        if mode == 'predict':
             return self.forward_test(**kwargs)
+        raise ValueError(f'Invalid mode: {mode}')

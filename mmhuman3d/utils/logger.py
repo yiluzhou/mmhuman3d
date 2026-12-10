@@ -1,7 +1,8 @@
 import logging
 
-from mmcv.utils import get_logger
+from mmengine.logging import MMLogger
 
 
 def get_root_logger(log_file=None, log_level=logging.INFO):
-    return get_logger('mmhuman3d', log_file, log_level)
+    return MMLogger.get_instance(
+        'mmhuman3d', log_file=log_file, log_level=log_level)

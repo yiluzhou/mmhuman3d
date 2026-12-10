@@ -199,12 +199,12 @@ class SMPLXBodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
 
         Args:
             data_batch (torch.Tensor): Batch of data as input.
-            optimizer (dict[torch.optim.Optimizer]): Dict with optimizers for
-                generator.
+            optimizer (:obj:`mmengine.optim.OptimWrapperDict`): Optimizer
+                wrappers of the submodules, by name.
         Returns:
-            outputs (dict): Dict with loss, information for logger,
-            the number of samples.
+            dict[str, float]: The losses for the logger.
         """
+        data_batch = self.data_preprocessor(data_batch, True)
         if self.backbone is not None:
             img = data_batch['img']
             features = self.backbone(img)
@@ -286,11 +286,7 @@ class SMPLXBodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
             if self.face_head is not None:
                 optimizer['face_head'].step()
 
-        outputs = dict(
-            loss=loss,
-            log_vars=log_vars,
-            num_samples=len(next(iter(data_batch.values()))))
-        return outputs
+        return log_vars
 
     def compute_keypoints3d_loss(
             self,

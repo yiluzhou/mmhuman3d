@@ -25,6 +25,8 @@ class HumanImageSMPLXDataset(HumanImageDataset):
         'mpjpe', 'pa-mpjpe', 'pve', '3dpck', 'pa-3dpck', '3dauc', 'pa-3dauc',
         '3DRMSE', 'pa-pve'
     }
+    # predictions that `evaluate` reads
+    EVAL_KEYS = ('keypoints_3d', 'vertices', 'image_idx')
 
     def __init__(
         self,

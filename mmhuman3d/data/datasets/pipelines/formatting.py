@@ -3,7 +3,6 @@ from collections.abc import Sequence
 import mmengine
 import numpy as np
 import torch
-from mmcv.parallel import DataContainer as DC
 from PIL import Image
 
 from ..builder import PIPELINES
@@ -113,8 +112,8 @@ class Collect(object):
 
     Args:
         keys (Sequence[str]): Keys of results to be collected in ``data``.
-        meta_keys (Sequence[str], optional): Meta keys to be converted to
-            ``mmcv.DataContainer`` and collected in ``data[img_metas]``.
+        meta_keys (Sequence[str], optional): Meta keys to be collected in
+            ``data[img_metas]``, which is not stacked into a batch tensor.
             Default: ``('filename', 'ori_shape', 'img_shape', 'flip',
             'flip_direction', 'img_norm_cfg')``
 
@@ -138,7 +137,7 @@ class Collect(object):
         for key in self.meta_keys:
             if key in results:
                 img_meta[key] = results[key]
-        data['img_metas'] = DC(img_meta, cpu_only=True)
+        data['img_metas'] = img_meta
         for key in self.keys:
             data[key] = results[key]
         return data

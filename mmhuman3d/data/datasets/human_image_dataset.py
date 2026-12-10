@@ -67,6 +67,8 @@ class HumanImageDataset(BaseDataset, metaclass=ABCMeta):
         'mpjpe', 'pa-mpjpe', 'pve', '3dpck', 'pa-3dpck', '3dauc', 'pa-3dauc',
         'ihmr'
     }
+    # predictions that `evaluate` reads
+    EVAL_KEYS = ('keypoints_3d', 'smpl_pose', 'smpl_beta', 'image_idx')
 
     def __init__(self,
                  data_prefix: str,

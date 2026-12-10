@@ -5,10 +5,10 @@ import mmcv
 import mmengine
 import numpy as np
 import torch
-from mmcv.parallel import collate
 from mmengine.runner import load_checkpoint
 from mmengine.logging import print_log
 
+from mmhuman3d.data.datasets.builder import human_collate
 from mmhuman3d.data.datasets.pipelines import Compose
 from mmhuman3d.models.architectures.builder import build_architecture
 from mmhuman3d.models.backbones.builder import build_backbone
@@ -182,16 +182,11 @@ def inference_image_based_model(
         data = inference_pipeline(data)
         batch_data.append(data)
 
-    batch_data = collate(batch_data, samples_per_gpu=1)
+    batch_data = human_collate(batch_data)
 
     if next(model.parameters()).is_cuda:
         # scatter not work so just move image to cuda device
         batch_data['img'] = batch_data['img'].to(device)
-
-    # get all img_metas of each bounding box
-    batch_data['img_metas'] = [
-        img_metas[0] for img_metas in batch_data['img_metas'].data
-    ]
 
     # forward the model
     with torch.no_grad():
@@ -267,7 +262,7 @@ def inference_video_based_model(model,
         data = inference_pipeline(data)
         batch_data.append(data)
 
-    batch_data = collate(batch_data, samples_per_gpu=len(batch_data))
+    batch_data = human_collate(batch_data)
 
     if next(model.parameters()).is_cuda:
         # scatter not work so just move image to cuda device
@@ -385,16 +380,11 @@ def feature_extract(
         data = extractor_pipeline(data)
         batch_data.append(data)
 
-    batch_data = collate(batch_data, samples_per_gpu=1)
+    batch_data = human_collate(batch_data)
 
     if next(model.parameters()).is_cuda:
         # scatter not work so just move image to cuda device
         batch_data['img'] = batch_data['img'].to(device)
-
-    # get all img_metas of each bounding box
-    batch_data['img_metas'] = [
-        img_metas[0] for img_metas in batch_data['img_metas'].data
-    ]
 
     # forward the model
     with torch.no_grad():

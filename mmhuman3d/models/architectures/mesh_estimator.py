@@ -139,12 +139,12 @@ class BodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
         iterations for discriminator.
         Args:
             data_batch (torch.Tensor): Batch of data as input.
-            optimizer (dict[torch.optim.Optimizer]): Dict with optimizers for
-                generator and discriminator (if have).
+            optimizer (:obj:`mmengine.optim.OptimWrapperDict`): Optimizer
+                wrappers of the submodules, by name.
         Returns:
-            outputs (dict): Dict with loss, information for logger,
-            the number of samples.
+            dict[str, float]: The losses for the logger.
         """
+        data_batch = self.data_preprocessor(data_batch, True)
         if self.backbone is not None:
             img = data_batch['img']
             features = self.backbone(img)
@@ -177,11 +177,7 @@ class BodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
         for key in optimizer.keys():
             optimizer[key].step()
 
-        outputs = dict(
-            loss=loss,
-            log_vars=log_vars,
-            num_samples=len(next(iter(data_batch.values()))))
-        return outputs
+        return log_vars
 
     def run_registration(
             self,

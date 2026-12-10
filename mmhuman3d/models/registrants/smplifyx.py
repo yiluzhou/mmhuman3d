@@ -1,6 +1,6 @@
 import torch
-from mmcv.runner import build_optimizer
 
+from mmhuman3d.core.optimizer import build_optimizer
 from mmhuman3d.core.conventions.keypoints_mapping import (
     get_keypoint_idx,
     get_keypoint_idxs_by_part,
