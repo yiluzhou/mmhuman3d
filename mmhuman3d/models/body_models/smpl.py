@@ -12,6 +12,7 @@ from smplx.lbs import (
     vertices2joints,
 )
 
+from mmhuman3d.models.body_models.model_file import load_smpl_struct
 from mmhuman3d.core.conventions.keypoints_mapping import (
     convert_kps,
     get_keypoint_num,
@@ -65,6 +66,10 @@ class SMPL(_SMPL):
         Returns:
             None
         """
+        if kwargs.get('data_struct') is None:
+            kwargs['data_struct'] = load_smpl_struct(
+                args[0] if args else kwargs['model_path'],
+                kwargs.get('gender', 'neutral'))
         super(SMPL, self).__init__(*args, **kwargs)
         # joints = [JOINT_MAP[i] for i in JOINT_NAMES]
         self.keypoint_src = keypoint_src

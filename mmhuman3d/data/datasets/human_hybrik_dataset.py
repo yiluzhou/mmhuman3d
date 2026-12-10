@@ -18,6 +18,7 @@ from mmhuman3d.core.evaluation import (
 )
 from mmhuman3d.data.data_structures.human_data import HumanData
 from mmhuman3d.models.body_models.builder import build_body_model
+from mmhuman3d.models.body_models.utils import forward_in_chunks
 from mmhuman3d.utils.demo_utils import box2cs, xyxy2xywh
 from .base_dataset import BaseDataset
 from .builder import DATASETS
@@ -289,7 +290,8 @@ class HybrIKHumanImageDataset(BaseDataset, metaclass=ABCMeta):
         if mode == 'vertice':
             pred_pose = torch.FloatTensor(res['poses'])
             pred_beta = torch.FloatTensor(res['betas'])
-            pred_output = self.body_model(
+            pred_output = forward_in_chunks(
+                self.body_model,
                 betas=pred_beta,
                 body_pose=pred_pose[:, 1:],
                 global_orient=pred_pose[:, 0].unsqueeze(1),
@@ -299,7 +301,8 @@ class HybrIKHumanImageDataset(BaseDataset, metaclass=ABCMeta):
             gt_pose = torch.FloatTensor([gt['pose']
                                          for gt in gts]).view(-1, 72)
             gt_beta = torch.FloatTensor([gt['beta'] for gt in gts])
-            gt_output = self.body_model(
+            gt_output = forward_in_chunks(
+                self.body_model,
                 betas=gt_beta,
                 body_pose=gt_pose[:, 3:],
                 global_orient=gt_pose[:, :3])

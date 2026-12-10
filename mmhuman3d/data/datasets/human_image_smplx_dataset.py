@@ -7,6 +7,7 @@ from typing import List, Optional, Union
 import numpy as np
 import torch
 
+from mmhuman3d.models.body_models.utils import forward_in_chunks
 from mmhuman3d.core.conventions.keypoints_mapping import (
     get_keypoint_idx,
     get_keypoint_idxs_by_part,
@@ -140,7 +141,8 @@ class HumanImageSMPLXDataset(HumanImageDataset):
                             == 'global_orient') and value.shape[-2] != 3:
                         new_value = aa_to_rotmat(new_value)
                     gt_param_dict[key] = new_value
-                gt_output = self.body_model(**gt_param_dict)
+                gt_output = forward_in_chunks(
+                    self.body_model, **gt_param_dict)
                 gt_vertices = gt_output['vertices'].detach().cpu().numpy(
                 ) * 1000.
 
@@ -179,7 +181,8 @@ class HumanImageSMPLXDataset(HumanImageDataset):
                 body_pose = torch.FloatTensor(body_pose).view(-1, 69)
                 global_orient = torch.FloatTensor(global_orient)
                 gender = torch.Tensor(gender)
-                gt_output = self.body_model(
+                gt_output = forward_in_chunks(
+                    self.body_model,
                     betas=betas,
                     body_pose=body_pose,
                     global_orient=global_orient,

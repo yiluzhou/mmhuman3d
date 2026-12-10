@@ -28,6 +28,7 @@ from mmhuman3d.data.data_structures.human_data_cache import (
     HumanDataCacheWriter,
 )
 from mmhuman3d.models.body_models.builder import build_body_model
+from mmhuman3d.models.body_models.utils import forward_in_chunks
 from .base_dataset import BaseDataset
 from .builder import DATASETS
 
@@ -343,7 +344,8 @@ class HumanImageDataset(BaseDataset, metaclass=ABCMeta):
             gt_pose = torch.FloatTensor(gt_pose).view(-1, 69)
             gt_global_orient = torch.FloatTensor(gt_global_orient)
             gender = torch.Tensor(gender)
-            gt_output = self.body_model(
+            gt_output = forward_in_chunks(
+                self.body_model,
                 betas=gt_beta,
                 body_pose=gt_pose,
                 global_orient=gt_global_orient,
@@ -353,7 +355,8 @@ class HumanImageDataset(BaseDataset, metaclass=ABCMeta):
             # pred
             pred_pose = torch.FloatTensor(res['poses'])
             pred_beta = torch.FloatTensor(res['betas'])
-            pred_output = self.body_model(
+            pred_output = forward_in_chunks(
+                self.body_model,
                 betas=pred_beta,
                 body_pose=pred_pose[:, 1:],
                 global_orient=pred_pose[:, 0].unsqueeze(1),
@@ -389,7 +392,8 @@ class HumanImageDataset(BaseDataset, metaclass=ABCMeta):
                 body_pose = torch.FloatTensor(body_pose).view(-1, 69)
                 global_orient = torch.FloatTensor(global_orient)
                 gender = torch.Tensor(gender)
-                gt_output = self.body_model(
+                gt_output = forward_in_chunks(
+                    self.body_model,
                     betas=betas,
                     body_pose=body_pose,
                     global_orient=global_orient,
@@ -413,7 +417,8 @@ class HumanImageDataset(BaseDataset, metaclass=ABCMeta):
                 betas = torch.FloatTensor(betas)
                 body_pose = torch.FloatTensor(body_pose).view(-1, 69)
                 global_orient = torch.FloatTensor(global_orient)
-                gt_output = self.body_model(
+                gt_output = forward_in_chunks(
+                    self.body_model,
                     betas=betas,
                     body_pose=body_pose,
                     global_orient=global_orient)

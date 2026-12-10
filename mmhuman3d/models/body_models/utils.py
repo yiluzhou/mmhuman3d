@@ -1,4 +1,5 @@
 import numpy as np
+import torch
 
 from mmhuman3d.utils.transforms import aa_to_rotmat, rotmat_to_aa
 
@@ -114,3 +115,30 @@ def batch_transform_to_camera_frame(global_orient, transl, pelvis, extrinsic):
     assert new_transl.shape == (N, 3)
 
     return new_global_orient, new_transl
+
+
+def forward_in_chunks(body_model, chunk_size=512, **kwargs):
+    """Run a body model on many bodies with bounded memory.
+
+    Args:
+        body_model (nn.Module): Body model.
+        chunk_size (int): Number of bodies computed at a time.
+        kwargs (dict): Arguments of the body model. Tensors with one entry for
+            each body are split.
+
+    Returns:
+        dict[str, torch.Tensor]: ``vertices`` and ``joints`` of all bodies.
+    """
+    num = max(len(v) for v in kwargs.values() if torch.is_tensor(v))
+    outputs = []
+    with torch.no_grad():
+        for i in range(0, num, chunk_size):
+            output = body_model(
+                **{
+                    k: v[i:i + chunk_size]
+                    if torch.is_tensor(v) and len(v) == num else v
+                    for k, v in kwargs.items()
+                })
+            outputs.append((output['vertices'], output['joints']))
+    vertices, joints = zip(*outputs)
+    return dict(vertices=torch.cat(vertices), joints=torch.cat(joints))
