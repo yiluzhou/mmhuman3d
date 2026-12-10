@@ -1,6 +1,6 @@
 import pytest
 import torch
-from mmcv import assert_params_all_zeros
+from mmengine.testing import assert_params_all_zeros
 from torch.nn.modules import AvgPool2d, GroupNorm
 from torch.nn.modules.batchnorm import _BatchNorm
 

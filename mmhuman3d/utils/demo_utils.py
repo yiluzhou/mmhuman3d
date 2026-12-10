@@ -6,8 +6,9 @@ from functools import partial
 from pathlib import Path
 
 import mmcv
+import mmengine
 import numpy as np
-from mmcv import Timer
+from mmengine import Timer
 from scipy import interpolate
 
 from mmhuman3d.core.post_processing import build_post_processing
@@ -346,8 +347,8 @@ def smooth_process(x,
 
     cfg = os.path.join(cfg_base_dir, smooth_type + '.py')
     if isinstance(cfg, str):
-        cfg = mmcv.Config.fromfile(cfg)
-    elif not isinstance(cfg, mmcv.Config):
+        cfg = mmengine.Config.fromfile(cfg)
+    elif not isinstance(cfg, mmengine.Config):
         raise TypeError('config must be a filename or Config object, '
                         f'but got {type(cfg)}')
 
@@ -414,8 +415,8 @@ def speed_up_process(x,
 
     cfg = os.path.join(cfg_base_dir, speed_up_type + '.py')
     if isinstance(cfg, str):
-        cfg = mmcv.Config.fromfile(cfg)
-    elif not isinstance(cfg, mmcv.Config):
+        cfg = mmengine.Config.fromfile(cfg)
+    elif not isinstance(cfg, mmengine.Config):
         raise TypeError('config must be a filename or Config object, '
                         f'but got {type(cfg)}')
     x = x.clone()
@@ -479,8 +480,8 @@ def get_speed_up_interval(speed_up_type,
     ]
     cfg = os.path.join(cfg_base_dir, speed_up_type + '.py')
     if isinstance(cfg, str):
-        cfg = mmcv.Config.fromfile(cfg)
-    elif not isinstance(cfg, mmcv.Config):
+        cfg = mmengine.Config.fromfile(cfg)
+    elif not isinstance(cfg, mmengine.Config):
         raise TypeError('config must be a filename or Config object, '
                         f'but got {type(cfg)}')
 

@@ -5,7 +5,7 @@ from abc import ABCMeta
 from collections import OrderedDict
 from typing import List, Optional, Union
 
-import mmcv
+import mmengine
 import numpy as np
 import torch
 
@@ -250,7 +250,7 @@ class HybrIKHumanImageDataset(BaseDataset, metaclass=ABCMeta):
             betas.append(res_dict[i]['betas'])
 
         res = dict(keypoints=keypoints, poses=poses, betas=betas)
-        mmcv.dump(res, res_file)
+        mmengine.dump(res, res_file)
 
         name_value_tuples = []
         for _metric in metrics:

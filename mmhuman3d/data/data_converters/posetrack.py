@@ -1,7 +1,7 @@
 import glob
 import os
 
-import mmcv
+import mmengine
 import numpy as np
 from tqdm import tqdm
 
@@ -47,7 +47,7 @@ class PosetrackConverter(BaseModeConverter):
         ann_files = sorted(glob.glob(ann_folder))
 
         for ann_file in tqdm(ann_files):
-            json_data = mmcv.load(ann_file)
+            json_data = mmengine.load(ann_file)
 
             imgs = {}
             for img in json_data['images']:

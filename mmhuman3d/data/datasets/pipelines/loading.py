@@ -2,6 +2,7 @@ import os.path as osp
 
 import cv2
 import mmcv
+import mmengine
 import numpy as np
 
 from mmhuman3d.data.data_structures.smc_reader import SMCReader
@@ -39,7 +40,7 @@ class LoadImageFromFile(object):
 
     def __call__(self, results):
         if self.file_client is None:
-            self.file_client = mmcv.FileClient(**self.file_client_args)
+            self.file_client = mmengine.FileClient(**self.file_client_args)
 
         if results['img_prefix'] is not None:
             filename = osp.join(results['img_prefix'], results['image_path'])

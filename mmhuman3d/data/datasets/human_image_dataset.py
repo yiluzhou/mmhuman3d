@@ -5,11 +5,11 @@ from abc import ABCMeta
 from collections import OrderedDict
 from typing import Any, List, Optional, Union
 
-import mmcv
+import mmengine
 import numpy as np
 import torch
 import torch.distributed as dist
-from mmcv.runner import get_dist_info
+from mmengine.dist import get_dist_info
 
 from mmhuman3d.core.conventions.keypoints_mapping import (
     convert_kps,
@@ -288,7 +288,7 @@ class HumanImageDataset(BaseDataset, metaclass=ABCMeta):
             betas.append(res_dict[i]['betas'])
 
         res = dict(keypoints=keypoints, poses=poses, betas=betas)
-        mmcv.dump(res, res_file)
+        mmengine.dump(res, res_file)
 
         name_value_tuples = []
         for _metric in metrics:
