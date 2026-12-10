@@ -73,7 +73,7 @@ class Pw3dConverter(BaseModeConverter):
                 poses2d = data['poses2d']
                 global_poses = data['cam_poses']
                 genders = data['genders']
-                valid = np.array(data['campose_valid']).astype(np.bool)
+                valid = np.array(data['campose_valid']).astype(bool)
                 K = np.array(data['cam_intrinsics'])
                 num_people = len(smpl_pose)
                 num_frames = len(smpl_pose[0])

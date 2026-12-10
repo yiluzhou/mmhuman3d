@@ -63,7 +63,7 @@ class ExposeSPINSMPLXConverter(BaseModeConverter):
             data = np.load(
                 os.path.join(dataset_path, '{}.npz'.format(dset_name)))
 
-            has_smpl = np.asarray(data['has_smpl']).astype(np.bool)
+            has_smpl = np.asarray(data['has_smpl']).astype(bool)
             data = {key: data[key][has_smpl] for key in data.keys()}
             data['dset'] = [dset_name] * data['pose'].shape[0]
 

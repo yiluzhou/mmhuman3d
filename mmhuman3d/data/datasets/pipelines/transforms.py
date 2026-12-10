@@ -852,7 +852,7 @@ class Rotation:
         if 'keypoints2d' in results:
             keypoints2d = results['keypoints2d'].copy()
             keypoints2d[:, :2] = (np.dot(keypoints2d[:, :2], M[:2, :2].T) +
-                                  M[:2, 2] + 1).astype(np.int)
+                                  M[:2, 2] + 1).astype(int)
             results['keypoints2d'] = keypoints2d
 
         if 'keypoints3d' in results:
