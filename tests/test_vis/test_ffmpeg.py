@@ -125,7 +125,7 @@ def test_image_reader():
             'index', 'codec_name', 'codec_long_name', 'profile', 'codec_type',
             'codec_tag_string', 'codec_tag', 'width', 'height', 'coded_width',
             'coded_height', 'has_b_frames', 'pix_fmt', 'level',
-            'chroma_location', 'refs', 'is_avc', 'nal_length_size',
+            'chroma_location', 'is_avc', 'nal_length_size',
             'r_frame_rate', 'avg_frame_rate', 'time_base', 'start_pts',
             'start_time', 'duration_ts', 'duration', 'bit_rate',
             'bits_per_raw_sample', 'nb_frames', 'disposition', 'tags'

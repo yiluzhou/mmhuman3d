@@ -54,9 +54,9 @@ Checked against MMHuman3D 0.11.0 on Python 3.8, PyTorch 1.12 and MMCV 1.7:
   (Turing, RTX 20 series, and later; CUDA 13 no longer supports older GPUs)
   and a driver for CUDA 13 (release 580 or newer). Under WSL2, install the
   driver on Windows only.
-- **Tools:** `git`, a C++ compiler, `ffmpeg` (for videos) and a CUDA 13
-  toolkit to compile MMCV and PyTorch3D. On Ubuntu:
-  `sudo apt install git build-essential ffmpeg`.
+- **Tools:** `git`, a C++ compiler (`sudo apt install git build-essential` on
+  Ubuntu), a CUDA 13 toolkit to compile MMCV and PyTorch3D, and `ffmpeg` for
+  videos. The steps below get the last two from Conda.
 
 `TORCH_CUDA_ARCH_LIST` sets the GPU architectures to compile for: your GPU's
 compute capability, for example `7.5` (RTX 20 series, T4), `8.0` (A100),
@@ -67,7 +67,7 @@ memory.
 ### Install
 
 ```shell
-conda create --name mmhuman3d python=3.13 -y
+conda create --name mmhuman3d -c conda-forge python=3.13 ffmpeg -y
 conda activate mmhuman3d
 
 # a CUDA 13 toolkit, from Conda or one on the system
@@ -90,8 +90,9 @@ builds MMEngine, MMCV, MMDetection and PyTorch3D and installs the other
 requirements; it takes 30 to 60 minutes. To use a CUDA toolkit installed on
 the system instead of Conda's, set `CUDA_HOME` to it and add `$CUDA_HOME/bin`
 to `PATH`. With [uv](https://docs.astral.sh/uv/), create the environment with
-`uv venv --seed --python 3.13` and activate it instead of the two `conda`
-steps.
+`uv venv --seed --python 3.13` and activate it instead of the `conda` steps,
+and install `ffmpeg` (`sudo apt install ffmpeg`) and a CUDA toolkit on the
+system.
 
 Then prepare the body models as described in
 [Getting Started](./getting_started.md#body-model-preparation). The official
