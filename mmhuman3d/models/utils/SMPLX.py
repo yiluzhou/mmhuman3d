@@ -534,7 +534,7 @@ class SMPLXHandCropFunc():
 class SMPLXFaceCropFunc():
     """This function crop face image from the original image.
 
-    Use the output keypoints predicted by the facce model to locate the face
+    Use the output keypoints predicted by the face model to locate the face
     position.
     """
 

@@ -599,8 +599,8 @@ def assign_track_ids(results, results_last, next_id, min_keypoints=3, thr=0.3):
             wh = np.minimum(box[2:], other[2:]) - np.maximum(
                 box[:2], other[:2])
             inter = np.prod(np.clip(wh, 0, None))
-            union = np.prod(box[2:] - box[:2]) + np.prod(
-                other[2:] - other[:2]) - inter
+            union = np.prod(box[2:] - box[:2]) + np.prod(other[2:] -
+                                                         other[:2]) - inter
             iou = inter / max(union, 1e-6)
             if iou > best_iou:
                 best, best_iou = k, iou

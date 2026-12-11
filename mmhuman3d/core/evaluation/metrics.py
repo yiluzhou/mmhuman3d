@@ -47,10 +47,9 @@ class HumanMeshMetric(BaseMetric):
         only kept for the datasets that need them.
         """
         if self.dataset is None:
-            raise RuntimeError(
-                'HumanMeshMetric needs the dataset: use '
-                "`val_cfg = dict(type='HumanMeshValLoop')` and "
-                "`test_cfg = dict(type='HumanMeshTestLoop')`.")
+            raise RuntimeError('HumanMeshMetric needs the dataset: use '
+                               "`val_cfg = dict(type='HumanMeshValLoop')` and "
+                               "`test_cfg = dict(type='HumanMeshTestLoop')`.")
         for pred in data_samples:
             pred = {
                 k: v.detach().cpu().numpy() if torch.is_tensor(v) else v
@@ -58,9 +57,10 @@ class HumanMeshMetric(BaseMetric):
             }
             index = np.asarray(pred['image_idx']).reshape(-1)
             for i in range(len(index)):
-                self.results.append(
-                    {k: v[i:i + 1]
-                     for k, v in dict(pred, image_idx=index).items()})
+                self.results.append({
+                    k: v[i:i + 1]
+                    for k, v in dict(pred, image_idx=index).items()
+                })
 
     def compute_metrics(self, results: list) -> dict:
         """Evaluate the predictions of the whole dataset."""

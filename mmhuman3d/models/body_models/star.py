@@ -134,7 +134,7 @@ class STAR(nn.Module):
             torch.tensor(
                 star_model['shapedirs'][:, :, :num_betas], dtype=torch.float))
 
-        # Mesh traingles
+        # Mesh triangles
         self.register_buffer(
             'faces', torch.from_numpy(star_model['f'].astype(np.int64)))
         self.f = star_model['f']

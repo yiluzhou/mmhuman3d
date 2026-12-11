@@ -1354,7 +1354,7 @@ class EncoderBlock(BertPreTrainedModel):
         else:
             head_mask = [None] * self.config.num_hidden_layers
 
-        # Project input token features to have spcified hidden size
+        # Project input token features to have specified hidden size
         img_embedding_output = self.img_embedding(img_feats)
 
         # We empirically observe that adding an additional learnable

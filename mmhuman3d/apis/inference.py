@@ -5,8 +5,8 @@ import mmcv
 import mmengine
 import numpy as np
 import torch
-from mmengine.runner import load_checkpoint
 from mmengine.logging import print_log
+from mmengine.runner import load_checkpoint
 
 from mmhuman3d.data.datasets.builder import human_collate
 from mmhuman3d.data.datasets.pipelines import Compose

@@ -9,7 +9,9 @@ __model_path__ = 'data/body_models/smplx'
 __joints_regressor__ = 'data/body_models/smplx/SMPLX_to_J14.npy'
 
 # evaluation
-val_evaluator = dict(type='HumanMeshMetric', metric=['pa-mpjpe', 'pa-pve'],
+val_evaluator = dict(
+    type='HumanMeshMetric',
+    metric=['pa-mpjpe', 'pa-pve'],
     body_part=[['body', 'right_hand', 'left_hand'],
                ['', 'right_hand', 'left_hand', 'face']])
 test_evaluator = val_evaluator

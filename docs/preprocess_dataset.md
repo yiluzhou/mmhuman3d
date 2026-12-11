@@ -29,7 +29,7 @@
 ## Overview
 
 Our data pipeline use [HumanData](./human_data.md) structure for
-storing and loading. The proprocessed npz files can be obtained from raw data using our data converters, and the supported configs can be found [here](https://github.com/open-mmlab/mmhuman3d/tree/main/tools/convert_datasets.py).
+storing and loading. The preprocessed npz files can be obtained from raw data using our data converters, and the supported configs can be found [here](https://github.com/open-mmlab/mmhuman3d/tree/main/tools/convert_datasets.py).
 
 These are our supported converters and their respective `dataset-name`:
 - AgoraConverter (`agora`)
@@ -510,7 +510,7 @@ Details for direct preprocessing will be added in the future.
 
 </details>
 
-For [COCO](http://cocodataset.org/) data, please download from [COCO download](http://cocodataset.org/#download). COCO'2014 Train is needed for HMR training and COCO'2017 Train is needed for HybrIK trainig.
+For [COCO](http://cocodataset.org/) data, please download from [COCO download](http://cocodataset.org/#download). COCO'2014 Train is needed for HMR training and COCO'2017 Train is needed for HybrIK training.
 Download and extract them under  `$MMHUMAN3D/data/datasets`, and make them look like this:
 
 ```text

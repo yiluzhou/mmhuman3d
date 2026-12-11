@@ -12,12 +12,12 @@ from smplx.lbs import (
     vertices2joints,
 )
 
-from mmhuman3d.models.body_models.model_file import load_smpl_struct
 from mmhuman3d.core.conventions.keypoints_mapping import (
     convert_kps,
     get_keypoint_num,
 )
 from mmhuman3d.core.conventions.segmentation import body_segmentation
+from mmhuman3d.models.body_models.model_file import load_smpl_struct
 from mmhuman3d.models.utils import batch_inverse_kinematics_transform
 from mmhuman3d.utils.transforms import quat_to_rotmat
 

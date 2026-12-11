@@ -8,8 +8,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from mmcv.cnn import build_activation_layer
-from mmengine.model import initialize
-from mmengine.model import BaseModule
+from mmengine.model import BaseModule, initialize
 
 from mmhuman3d.utils.geometry import rot6d_to_rotmat
 

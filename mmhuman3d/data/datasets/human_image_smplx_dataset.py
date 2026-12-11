@@ -7,12 +7,12 @@ from typing import List, Optional, Union
 import numpy as np
 import torch
 
-from mmhuman3d.models.body_models.utils import forward_in_chunks
 from mmhuman3d.core.conventions.keypoints_mapping import (
     get_keypoint_idx,
     get_keypoint_idxs_by_part,
 )
 from mmhuman3d.core.evaluation import fg_vertices_to_mesh_distance
+from mmhuman3d.models.body_models.utils import forward_in_chunks
 from mmhuman3d.utils.transforms import aa_to_rotmat
 from .builder import DATASETS
 from .human_image_dataset import HumanImageDataset
@@ -141,8 +141,7 @@ class HumanImageSMPLXDataset(HumanImageDataset):
                             == 'global_orient') and value.shape[-2] != 3:
                         new_value = aa_to_rotmat(new_value)
                     gt_param_dict[key] = new_value
-                gt_output = forward_in_chunks(
-                    self.body_model, **gt_param_dict)
+                gt_output = forward_in_chunks(self.body_model, **gt_param_dict)
                 gt_vertices = gt_output['vertices'].detach().cpu().numpy(
                 ) * 1000.
 

@@ -54,7 +54,7 @@ class PretrainedConfig(object):
 
     @classmethod
     def from_pretrained(cls, pretrained_model_name_or_path, **kwargs):
-        r""" Instantiate a PretrainedConfig from a pre-trained model configuration.
+        r"""Instantiate a PretrainedConfig from a pretrained model's configuration.
 
         Params:
             pretrained_model_name_or_path: either:

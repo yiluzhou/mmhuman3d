@@ -116,8 +116,9 @@ def test_process_tracking_results():
             bboxes=torch.tensor([[0., 0, 100, 100], [0, 0, 50, 50]]),
             scores=torch.tensor([0.99, 0.95]),
             instances_id=torch.tensor([3, 1])))
-    persons, max_track_id, num = process_tracking_results(
-        [frame], max_track_id=0, bbox_thr=0.9)
+    persons, max_track_id, num = process_tracking_results([frame],
+                                                          max_track_id=0,
+                                                          bbox_thr=0.9)
     assert [p['track_id'] for p in persons] == [1, 3]
     assert max_track_id == 3 and num == 2
 

@@ -15,16 +15,12 @@ def _child(name, root, location):
         name, parent=root, scope='mmhuman3d', locations=[location])
 
 
-RUNNERS = _child('runner', _mmengine.RUNNERS,
-                 'mmhuman3d.engine')
-LOOPS = _child('loop', _mmengine.LOOPS,
-               'mmhuman3d.engine')
-HOOKS = _child('hook', _mmengine.HOOKS,
-               'mmhuman3d.engine')
+RUNNERS = _child('runner', _mmengine.RUNNERS, 'mmhuman3d.engine')
+LOOPS = _child('loop', _mmengine.LOOPS, 'mmhuman3d.engine')
+HOOKS = _child('hook', _mmengine.HOOKS, 'mmhuman3d.engine')
 LOG_PROCESSORS = _child('log_processor', _mmengine.LOG_PROCESSORS,
                         'mmhuman3d.engine')
-DATASETS = _child('dataset', _mmengine.DATASETS,
-                  'mmhuman3d.data.datasets')
+DATASETS = _child('dataset', _mmengine.DATASETS, 'mmhuman3d.data.datasets')
 DATA_SAMPLERS = _child('data sampler', _mmengine.DATA_SAMPLERS,
                        'mmhuman3d.data.datasets')
 TRANSFORMS = _child('transform', _mmengine.TRANSFORMS,
@@ -39,18 +35,16 @@ OPTIMIZERS = _child('optimizer', _mmengine.OPTIMIZERS,
                     'mmhuman3d.core.optimizer')
 OPTIM_WRAPPERS = _child('optim_wrapper', _mmengine.OPTIM_WRAPPERS,
                         'mmhuman3d.core.optimizer')
-OPTIM_WRAPPER_CONSTRUCTORS = _child('optimizer wrapper constructor', _mmengine.OPTIM_WRAPPER_CONSTRUCTORS,
+OPTIM_WRAPPER_CONSTRUCTORS = _child('optimizer wrapper constructor',
+                                    _mmengine.OPTIM_WRAPPER_CONSTRUCTORS,
                                     'mmhuman3d.core.optimizer')
 PARAM_SCHEDULERS = _child('parameter scheduler', _mmengine.PARAM_SCHEDULERS,
                           'mmhuman3d.core.optimizer')
 EVALUATOR = _child('evaluator', _mmengine.EVALUATOR,
                    'mmhuman3d.core.evaluation')
-METRICS = _child('metric', _mmengine.METRICS,
-                 'mmhuman3d.core.evaluation')
-VISUALIZERS = _child('visualizer', _mmengine.VISUALIZERS,
-                     'mmhuman3d.engine')
-VISBACKENDS = _child('vis_backend', _mmengine.VISBACKENDS,
-                     'mmhuman3d.engine')
+METRICS = _child('metric', _mmengine.METRICS, 'mmhuman3d.core.evaluation')
+VISUALIZERS = _child('visualizer', _mmengine.VISUALIZERS, 'mmhuman3d.engine')
+VISBACKENDS = _child('vis_backend', _mmengine.VISBACKENDS, 'mmhuman3d.engine')
 
 __all__ = [
     'RUNNERS',

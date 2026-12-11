@@ -1,10 +1,10 @@
 import torch
 
-from mmhuman3d.core.optimizer import build_optimizer
 from mmhuman3d.core.conventions.keypoints_mapping import (
     get_keypoint_idx,
     get_keypoint_idxs_by_part,
 )
+from mmhuman3d.core.optimizer import build_optimizer
 from .smplify import OptimizableParameters, SMPLify
 
 

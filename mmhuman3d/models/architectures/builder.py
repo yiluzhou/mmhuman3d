@@ -1,13 +1,11 @@
 # Copyright (c) OpenMMLab. All rights reserved.
 
 from mmhuman3d.registry import MODELS as ARCHITECTURES
-
 from .cliff_mesh_estimator import CliffImageBodyModelEstimator
 from .expressive_mesh_estimator import SMPLXImageBodyModelEstimator
 from .hybrik import HybrIK_trainer
 from .mesh_estimator import ImageBodyModelEstimator, VideoBodyModelEstimator
 from .pymafx import PyMAFX
-
 
 ARCHITECTURES.register_module(name='HybrIK_trainer', module=HybrIK_trainer)
 ARCHITECTURES.register_module(

@@ -1,17 +1,19 @@
+# flake8: noqa: E402
 import argparse
 
 import mmengine
 import pytest
 import torch
+
 pytest.importorskip('openpifpaf')
 
-from demo.pymafx_estimate_smplx import prepare_data_with_pifpaf_detection
 from openpifpaf import decoder as ppdecoder
 from openpifpaf import network as ppnetwork
 from openpifpaf.predictor import Predictor
 from openpifpaf.stream import Stream
 from torch.utils.data import DataLoader
 
+from demo.pymafx_estimate_smplx import prepare_data_with_pifpaf_detection
 from mmhuman3d.apis import init_model
 from mmhuman3d.data.datasets import build_dataset
 from mmhuman3d.utils.demo_utils import prepare_frames

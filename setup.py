@@ -17,9 +17,10 @@ def readme():
 
 def get_version():
     version_file = 'mmhuman3d/version.py'
+    ns = {}
     with open(version_file, 'r', encoding='utf-8') as f:
-        exec(compile(f.read(), version_file, 'exec'))
-    return locals()['__version__']
+        exec(compile(f.read(), version_file, 'exec'), ns)
+    return ns['__version__']
 
 
 def get_extensions():
@@ -124,7 +125,7 @@ setup(
     author_email='openmmlab@gmail.com',
     keywords='3D Human',
     url='https://github.com/open-mmlab/mmhuman3d',
-    packages=find_packages(exclude=('configs', 'tools', 'demo')),
+    packages=find_packages(include=('mmhuman3d', 'mmhuman3d.*')),
     ext_modules=get_extensions(),
     cmdclass=cmd_class,
     include_package_data=True,
@@ -133,12 +134,9 @@ setup(
         'License :: OSI Approved :: Apache Software License',
         'Operating System :: OS Independent',
         'Programming Language :: Python :: 3',
-        'Programming Language :: Python :: 3.6',
-        'Programming Language :: Python :: 3.7',
-        'Programming Language :: Python :: 3.8',
-        'Programming Language :: Python :: 3.9',
+        'Programming Language :: Python :: 3.13',
+        'Programming Language :: Python :: 3.14',
     ],
     license='Apache License 2.0',
-    tests_require=parse_requirements('requirements/tests.txt'),
     install_requires=parse_requirements('requirements/runtime.txt'),
     zip_safe=False)

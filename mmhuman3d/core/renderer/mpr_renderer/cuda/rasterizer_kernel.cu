@@ -2,7 +2,7 @@
 
 There are 2 ways to rasterize triangles that came to mind:
 1) iterate over all pixels (they define CUDA grid), for selected pixel feed all triangles to 1 CUDA block
-2) iterate over all triangels (they define CUDA grid), for selected triangle feed pixels that are bounded by selected triangle to 1 CUDA block
+2) iterate over all triangles (they define CUDA grid), for selected triangle feed pixels that are bounded by selected triangle to 1 CUDA block
 
 2nd way is implemented here
 */

@@ -13,8 +13,8 @@ from .pipelines import Compose
 
 __all__ = [
     'BaseDataset', 'HumanImageDataset', 'HumanImageSMPLXDataset',
-    'build_dataset', 'human_collate', 'Compose',
-    'ConcatDataset', 'RepeatDataset', 'DATASETS', 'PIPELINES', 'MixedDataset',
+    'build_dataset', 'human_collate', 'Compose', 'ConcatDataset',
+    'RepeatDataset', 'DATASETS', 'PIPELINES', 'MixedDataset',
     'AdversarialDataset', 'MeshDataset', 'HumanVideoDataset',
     'HybrIKHumanImageDataset', 'PyMAFXHumanImageDataset'
 ]

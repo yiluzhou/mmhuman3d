@@ -76,7 +76,7 @@ class SubmoduleOptimWrapperConstructor:
         return OptimWrapperDict(
             **{
                 name: build_optim_wrapper(
-                    getattr(model, name), dict({'type': 'OptimWrapper'},
-                                               **cfg))
+                    getattr(model, name), dict({'type': 'OptimWrapper'}, **
+                                               cfg))
                 for name, cfg in self.optim_wrapper_cfg.items()
             })

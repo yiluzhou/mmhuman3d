@@ -8,7 +8,6 @@ import shutil
 from pathlib import Path
 
 import cv2
-import mmcv
 import mmengine
 import numpy as np
 import torch
@@ -20,9 +19,9 @@ from mmhuman3d.core.visualization.visualize_smpl import visualize_smpl_vibe
 from mmhuman3d.data.data_structures.human_data import HumanData
 from mmhuman3d.data.datasets import build_dataset
 from mmhuman3d.utils.demo_utils import (
+    assign_track_ids,
     convert_crop_cam_to_orig_img,
     prepare_frames,
-    assign_track_ids,
     process_mmdet_results,
 )
 from mmhuman3d.utils.ffmpeg_utils import video_to_images
@@ -95,15 +94,14 @@ def prepare_data_with_mmpose_detection(args, frames_iter):
         if person_results:
             bboxes = np.stack([res['bbox'] for res in person_results])
             for bbox, sample in zip(
-                    bboxes,
-                    inference_topdown(pose_model, img, bboxes[:, :4])):
+                    bboxes, inference_topdown(pose_model, img, bboxes[:, :4])):
                 pred = sample.pred_instances
                 pose_results.append(
                     dict(
                         bbox=bbox,
-                        keypoints=np.concatenate(
-                            [pred.keypoints[0],
-                             pred.keypoint_scores[0][:, None]], 1)))
+                        keypoints=np.concatenate([
+                            pred.keypoints[0], pred.keypoint_scores[0][:, None]
+                        ], 1)))
 
         # get track id for each person instance
         pose_results, next_id = assign_track_ids(pose_results,

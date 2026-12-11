@@ -12,6 +12,6 @@ from mmhuman3d.core.evaluation.metrics import HumanMeshMetric
 
 __all__ = [
     'compute_similarity_transform', 'keypoint_mpjpe', 'mesh_eval',
-    'HumanMeshMetric', 'vertice_pve', 'keypoint_3d_pck',
-    'keypoint_3d_auc', 'keypoint_accel_error', 'fg_vertices_to_mesh_distance'
+    'HumanMeshMetric', 'vertice_pve', 'keypoint_3d_pck', 'keypoint_3d_auc',
+    'keypoint_accel_error', 'fg_vertices_to_mesh_distance'
 ]
