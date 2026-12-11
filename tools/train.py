@@ -1,9 +1,25 @@
 import argparse
 import os
 import os.path as osp
+import sys
 
 from mmengine.config import Config, DictAction
 from mmengine.runner import Runner
+
+
+def use_expandable_segments():
+    """Let PyTorch's CUDA allocator grow and shrink its memory segments, which
+    keeps the reserved memory close to what is allocated.
+
+    Values in ``PYTORCH_CUDA_ALLOC_CONF`` or ``PYTORCH_ALLOC_CONF`` take
+    precedence (``expandable_segments:False`` restores the default allocator).
+    Linux only; must run before CUDA memory is allocated.
+    """
+    names = ('PYTORCH_CUDA_ALLOC_CONF', 'PYTORCH_ALLOC_CONF',
+             'PYTORCH_HIP_ALLOC_CONF')
+    if sys.platform.startswith('linux') and not any(n in os.environ
+                                                    for n in names):
+        os.environ['PYTORCH_CUDA_ALLOC_CONF'] = 'expandable_segments:True'
 
 
 def parse_args():
@@ -27,6 +43,16 @@ def parse_args():
         action='store_true',
         help='whether to set deterministic options for CUDNN backend.')
     parser.add_argument(
+        '--amp',
+        action='store_true',
+        help='train with automatic mixed precision (models with one '
+        'optimizer, e.g. HybrIK)')
+    parser.add_argument(
+        '--amp-dtype',
+        choices=['float16', 'bfloat16'],
+        help='data type of --amp (default: float16). bfloat16 needs an '
+        'Ampere (RTX 30 series, A100) or newer GPU.')
+    parser.add_argument(
         '--cfg-options',
         nargs='+',
         action=DictAction,
@@ -46,6 +72,7 @@ def parse_args():
 
 
 def main():
+    use_expandable_segments()
     args = parse_args()
 
     cfg = Config.fromfile(args.config)
@@ -70,6 +97,19 @@ def main():
         if args.deterministic:
             randomness['deterministic'] = True
         cfg.randomness = randomness
+
+    if args.amp_dtype is not None and not args.amp:
+        raise ValueError('`--amp-dtype` needs `--amp`.')
+    if args.amp:
+        if cfg.optim_wrapper.get('type') not in ('OptimWrapper',
+                                                 'AmpOptimWrapper'):
+            raise ValueError(
+                '`--amp` supports models with one optimizer. This config '
+                'trains its submodules with separate optimizers.')
+        cfg.optim_wrapper.type = 'AmpOptimWrapper'
+        cfg.optim_wrapper.setdefault('loss_scale', 'dynamic')
+        if args.amp_dtype is not None:
+            cfg.optim_wrapper.dtype = args.amp_dtype
 
     if args.resume == 'auto':
         cfg.resume = True
