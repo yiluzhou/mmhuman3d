@@ -42,6 +42,11 @@ Checked against MMHuman3D 0.11.0 on Python 3.8, PyTorch 1.12 and MMCV 1.7:
 
 - Training steps of HMR with its discriminator, from the same weights and
   data, give the same losses (to 7 digits).
+- Interrupted training resumes exactly (`tools/train.py ... --resume`): an HMR
+  training stopped with Ctrl+C, also while it saved a checkpoint, ends with the
+  same weights, optimizer state and scores as an uninterrupted one when
+  dropout is off. The random state of dropout is not part of a checkpoint, so
+  with dropout a resumed training is equivalent but not identical.
 - The unit tests pass with OpenMMLab's test data.
 - The converted training configs have the same models, datasets, optimizers,
   schedules and metrics as before.
