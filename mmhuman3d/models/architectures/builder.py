@@ -1,6 +1,7 @@
 # Copyright (c) OpenMMLab. All rights reserved.
 
 from mmhuman3d.registry import MODELS as ARCHITECTURES
+from mmhuman3d.registry import build_in_scope
 from .cliff_mesh_estimator import CliffImageBodyModelEstimator
 from .expressive_mesh_estimator import SMPLXImageBodyModelEstimator
 from .hybrik import HybrIK_trainer
@@ -23,4 +24,4 @@ def build_architecture(cfg):
     """Build framework."""
     if cfg is None:
         return None
-    return ARCHITECTURES.build(cfg)
+    return build_in_scope(ARCHITECTURES, cfg)

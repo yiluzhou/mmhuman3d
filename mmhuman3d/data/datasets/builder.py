@@ -1,11 +1,11 @@
 import platform
 from typing import Optional, Union
 
-from mmengine.registry import build_from_cfg
 from torch.utils.data import default_collate
 
 from mmhuman3d.registry import DATASETS, FUNCTIONS
 from mmhuman3d.registry import TRANSFORMS as PIPELINES
+from mmhuman3d.registry import build_in_scope
 
 if platform.system() != 'Windows':
     # https://github.com/pytorch/pytorch/issues/973
@@ -48,6 +48,6 @@ def build_dataset(cfg: Union[dict, list, tuple],
         dataset = RepeatDataset(
             build_dataset(cfg['dataset'], default_args), cfg['times'])
     else:
-        dataset = build_from_cfg(cfg, DATASETS, default_args)
+        dataset = build_in_scope(DATASETS, cfg, **(default_args or {}))
 
     return dataset

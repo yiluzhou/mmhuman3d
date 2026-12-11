@@ -229,6 +229,7 @@ def single_person_with_mmdet(args, frames_iter):
             keypoint_dst='smplx',
         )
         visualize_smpl_hmr(
+            device=args.device.lower(),
             poses=fullpose.reshape(-1, 1, 165),
             betas=smplx_results['betas'],
             cam_transl=pred_cams,
@@ -374,6 +375,7 @@ def multi_person_with_tracking(args, frames_iter):
             keypoint_dst='smplx',
         )
         visualize_smpl_hmr(
+            device=args.device.lower(),
             poses=compressed_fullpose.reshape(-1, max_instance, 165),
             betas=compressed_betas,
             cam_transl=compressed_cams,

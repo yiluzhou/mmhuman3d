@@ -1,7 +1,6 @@
 from collections.abc import Sequence
 
-from mmengine.registry import build_from_cfg
-
+from mmhuman3d.registry import build_in_scope
 from ..builder import PIPELINES
 
 
@@ -19,7 +18,7 @@ class Compose(object):
         self.transforms = []
         for transform in transforms:
             if isinstance(transform, dict):
-                transform = build_from_cfg(transform, PIPELINES)
+                transform = build_in_scope(PIPELINES, transform)
                 self.transforms.append(transform)
             elif callable(transform):
                 self.transforms.append(transform)

@@ -281,6 +281,7 @@ def single_person_with_mmdet(args, frames_iter):
 
         body_model_config = dict(model_path=args.body_model_dir, type='smpl')
         visualize_smpl_hmr(
+            device=args.device.lower(),
             poses=smpl_poses.reshape(-1, 24 * 3),
             betas=smpl_betas,
             cam_transl=pred_cams,
@@ -472,6 +473,7 @@ def multi_person_with_tracking(args, frames_iter):
                 output_folder=frames_folder)
         body_model_config = dict(model_path=args.body_model_dir, type='smpl')
         visualize_smpl_hmr(
+            device=args.device.lower(),
             poses=compressed_poses.reshape(-1, max_instance, 24 * 3),
             betas=compressed_betas,
             cam_transl=compressed_cams,

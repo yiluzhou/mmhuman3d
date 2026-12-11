@@ -314,6 +314,7 @@ def single_person_with_mmdet(args, frames_iter):
 
         body_model_config = dict(model_path='data/body_models', type='star')
         visualize_smpl_hmr(
+            device=args.device.lower(),
             poses=smpl_poses,
             betas=smpl_betas,
             cam_transl=pred_cams,

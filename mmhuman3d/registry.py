@@ -8,6 +8,7 @@ The components of the models (backbones, necks, heads, losses, body models,
 packages.
 """
 from mmengine import registry as _mmengine
+from mmengine.registry import DefaultScope
 
 
 def _child(name, root, location):
@@ -46,7 +47,20 @@ METRICS = _child('metric', _mmengine.METRICS, 'mmhuman3d.core.evaluation')
 VISUALIZERS = _child('visualizer', _mmengine.VISUALIZERS, 'mmhuman3d.engine')
 VISBACKENDS = _child('vis_backend', _mmengine.VISBACKENDS, 'mmhuman3d.engine')
 
+
+def build_in_scope(registry, cfg, **default_args):
+    """Build an object of MMHuman3D whatever the current default scope is.
+
+    Loading a model of another OpenMMLab package, e.g. the person detector of
+    the demos, makes that package the default scope, and MMEngine would then
+    look the types up there.
+    """
+    with DefaultScope.overwrite_default_scope('mmhuman3d'):
+        return registry.build(cfg, default_args=default_args or None)
+
+
 __all__ = [
+    'build_in_scope',
     'RUNNERS',
     'LOOPS',
     'HOOKS',
