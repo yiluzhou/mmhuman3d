@@ -5,8 +5,8 @@
 # NumPy 2 and PyTorch 2.10+, and PyTorch3D publishes no wheels for them.
 # PyTorch and torchvision must already be installed. mmcv and PyTorch3D
 # compile their CUDA code when FORCE_CUDA=1 is set (then CUDA_HOME must point
-# to a CUDA toolkit matching PyTorch's CUDA version). Used by CI and
-# docker/Dockerfile, and mirrors docs/install.md.
+# to a CUDA toolkit matching PyTorch's CUDA version). Used by CI;
+# see docs/install.md.
 #
 #   FORK=https://github.com/<user> BRANCH=modernize-2026 bash install_deps.sh
 set -euxo pipefail

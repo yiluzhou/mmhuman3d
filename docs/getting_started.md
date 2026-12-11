@@ -95,7 +95,7 @@ python demo/estimate_smpl.py \
     --speed_up_type deciwatch \
     --draw_bbox
 ```
-For multi-person:
+For multi-person (tracking needs `pip install motmetrics`):
 
 ```shell
 python demo/estimate_smpl.py \
