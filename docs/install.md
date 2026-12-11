@@ -116,7 +116,8 @@ SMPL files (`.pkl`) are read directly; the `chumpy` package is not needed.
 - **Testing** (`tools/test.py`) computes the ground-truth bodies of the test
   set in chunks: scoring 3DPW takes 2 GB of memory instead of more than 20.
 - **Demos** use MMDetection 3.x, also for tracking (`demo/tracking_cfg`), in
-  place of MMTracking.
+  place of MMTracking. Tracking (`--multi_person_demo`) also needs
+  `pip install motmetrics`.
 - **CUDA rasterizer:** the optional real-time renderer (`mpr_renderer`) is
   compiled by `pip install --no-build-isolation -e .` when a GPU is visible.
 
