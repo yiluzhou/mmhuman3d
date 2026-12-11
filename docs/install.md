@@ -130,6 +130,42 @@ docker run --gpus all --shm-size=8g -it \
 `/path/to/data` holds the body models and datasets, which the image does not
 contain.
 
+### Training and test speed
+
+What is faster on the `optimize-2026` branch, by default and with the same
+results (a real HMR training loop without randomness gives bit-identical
+losses, weights and validation scores on both branches; the tests below give
+the same metrics to the last digit):
+
+- **Data loading:** the image-based models no longer normalise and copy the
+  full image when only the cropped person is used, and the channel noise of
+  the training augmentation is applied with a lookup table. One training
+  sample of HMR takes 24 ms instead of 98 ms, one test sample 9 ms instead
+  of 76 ms; the samples are bit-identical.
+- **Scoring:** the metrics no longer write all predictions to a temporary
+  JSON file (`HumanMeshMetric(res_folder=...)` still saves them), and the
+  ground-truth joints of 3DPW are computed once.
+- **Memory:** `tools/train.py` and `tools/test.py` enable PyTorch's
+  expandable CUDA memory segments, unless `PYTORCH_CUDA_ALLOC_CONF` is set
+  (set it to `expandable_segments:False` for the previous behaviour).
+
+On one RTX 3090 with the `tools/train.py` and `tools/test.py` defaults:
+
+| Job                                                       | `modernize-2026` | `optimize-2026` |
+| --------------------------------------------------------- | ---------------- | --------------- |
+| Test HMR on 3DPW (35,515 samples, 4 workers)              | 9 min 28 s       | 3 min 3 s       |
+| Test PARE (HRNet-W32) on 3DPW                             | 9 min 24 s       | 2 min 8 s       |
+| Train HMR (batch 64, 6 workers), time per iteration       | 1.04 s           | 0.22 s          |
+
+Mixed precision is opt-in, because it changes the numerics: `--amp` trains
+with float16 autocast and dynamic loss scaling (`--amp-dtype bfloat16` uses
+bfloat16, on Ampere or newer GPUs). It supports models with one optimizer,
+such as HybrIK; HMR, SPIN, PARE and the other models that train their parts
+with separate optimizers are refused. For HybrIK it saves 10 % of the GPU
+memory (14.7 -> 13.3 GB at batch 64) and 6 % of the time per iteration;
+short HybrIK trainings on 3DPW (8 epochs, three seeds) reach PA-MPJPE
+108.8 mm with `--amp` and 112.0 mm without.
+
 ### What changed from MMHuman3D 0.11
 
 - **Configs** use MMEngine's keys: `train_dataloader`, `val_dataloader`,
