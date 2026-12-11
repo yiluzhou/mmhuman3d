@@ -1,5 +1,4 @@
 # Copyright (c) OpenMMLab. All rights reserved.
-import tempfile
 from typing import Optional, Sequence, Union
 
 import numpy as np
@@ -64,10 +63,9 @@ class HumanMeshMetric(BaseMetric):
 
     def compute_metrics(self, results: list) -> dict:
         """Evaluate the predictions of the whole dataset."""
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            return dict(
-                self.dataset.evaluate(
-                    results,
-                    self.res_folder or tmp_dir,
-                    metric=self.metric,
-                    **self.eval_kwargs))
+        return dict(
+            self.dataset.evaluate(
+                results,
+                self.res_folder,
+                metric=self.metric,
+                **self.eval_kwargs))

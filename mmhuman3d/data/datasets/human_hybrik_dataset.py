@@ -220,7 +220,8 @@ class HybrIKHumanImageDataset(BaseDataset, metaclass=ABCMeta):
 
         Args:
             outputs (list): results from model inference.
-            res_folder (str): path to store results.
+            res_folder (str | None): folder to store the predictions in
+                ``result_keypoints.json``, or None.
             metric (Optional[Union[str, List(str)]]):
                 the type of metric. Default: 'pa-mpjpe'
             kwargs (dict): other arguments.
@@ -232,8 +233,6 @@ class HybrIKHumanImageDataset(BaseDataset, metaclass=ABCMeta):
         for metric in metrics:
             if metric not in self.ALLOWED_METRICS:
                 raise ValueError(f'metric {metric} is not supported')
-
-        res_file = os.path.join(res_folder, 'result_keypoints.json')
 
         res_dict = {}
         for out in outputs:
@@ -253,7 +252,9 @@ class HybrIKHumanImageDataset(BaseDataset, metaclass=ABCMeta):
             betas.append(res_dict[i]['betas'])
 
         res = dict(keypoints=keypoints, poses=poses, betas=betas)
-        mmengine.dump(res, res_file)
+        if res_folder is not None:
+            mmengine.dump(res, os.path.join(res_folder,
+                                            'result_keypoints.json'))
 
         name_value_tuples = []
         for _metric in metrics:
