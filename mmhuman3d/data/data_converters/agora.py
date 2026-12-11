@@ -4,6 +4,7 @@ from typing import List, Tuple
 
 import cv2
 import numpy as np
+import pandas as pd
 from tqdm import tqdm
 
 from mmhuman3d.core.conventions.keypoints_mapping import convert_kps
@@ -197,7 +198,7 @@ class AgoraConverter(BaseModeConverter):
         ]
 
         for filename in tqdm(sorted(annot_dataframes)):
-            df = pickle.load(open(filename, 'rb'))
+            df = pd.read_pickle(filename)
             for idx in tqdm(range(len(df))):
                 imgname = df.iloc[idx]['imgPath']
                 if self.res == (1280, 720):

@@ -45,20 +45,20 @@ def mock_project_mesh_cuda(*args):
        mock_project_mesh_cuda)
 def test_realtime_render():
     # test estimate normals
-    from mmhuman3d.core.renderer.mpr_renderer.rasterizer import (
-        estimate_normals, )
+    from mmhuman3d.core.renderer.mpr_renderer import rasterizer
     vertices = torch.zeros([6890, 3])
     vertices_filter = torch.ones(6890)
     faces = torch.zeros([13776, 3])
     pinhole2d = Pinhole2D(fx=5000., fy=5000., cx=112, cy=112, w=1024, h=1024)
 
-    coords, normals = estimate_normals(vertices, faces, pinhole2d,
-                                       vertices_filter)
+    coords, normals = rasterizer.estimate_normals(vertices, faces, pinhole2d,
+                                                  vertices_filter)
     assert coords.shape == (1024, 1024, 3)
 
     # requires CUDA support
     with pytest.raises(AssertionError):
-        coords, normals = estimate_normals(vertices, faces, pinhole2d)
+        coords, normals = rasterizer.estimate_normals(vertices, faces,
+                                                      pinhole2d)
 
     # test project mesh
     from mmhuman3d.core.renderer.mpr_renderer.rasterizer import project_mesh

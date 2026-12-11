@@ -2,14 +2,98 @@
 
 <!-- TOC -->
 
-- [Requirements](#requirements)
-- [Prepare environment](#prepare-environment)
-- [Install MMHuman3D](#install-mmhuman3d)
-- [A from-scratch setup script](#a-from-scratch-setup-script)
+- [Python 3.13+ and PyTorch 2.10+ (modernize-2026 branch)](#python-313-and-pytorch-210-modernize-2026-branch)
+- [Original stack](#original-stack)
+  - [Requirements](#requirements)
+  - [Prepare environment](#prepare-environment)
+  - [Install MMHuman3D](#install-mmhuman3d)
+  - [A from-scratch setup script](#a-from-scratch-setup-script)
 
 <!-- TOC -->
 
-## Requirements
+## Python 3.13+ and PyTorch 2.10+ (modernize-2026 branch)
+
+On the `modernize-2026` branch MMHuman3D is ported from MMCV 1.x to MMEngine
+and MMCV 2.x. It runs on Python 3.13 and 3.14, PyTorch 2.10 to 2.15, CUDA 13,
+NumPy 2 and OpenCV 5. The released MMEngine, MMCV and MMDetection packages do
+not support this stack, so they are built from their `modernize-2026`
+branches; PyTorch3D publishes no packages for it and is built from source.
+
+CHECKED
+
+### Before you start
+
+- **Operating system:** Linux, or Windows through WSL2 (tested on Ubuntu
+  under WSL2).
+- **GPU and driver:** an NVIDIA GPU of compute capability 7.5 or newer
+  (Turing, RTX 20 series, and later; CUDA 13 no longer supports older GPUs)
+  and a driver for CUDA 13 (release 580 or newer). Under WSL2, install the
+  driver on Windows only.
+- **Tools:** `git`, a C++ compiler, `ffmpeg` (for videos) and a CUDA 13
+  toolkit to compile MMCV and PyTorch3D. On Ubuntu:
+  `sudo apt install git build-essential ffmpeg`.
+
+`TORCH_CUDA_ARCH_LIST` sets the GPU architectures to compile for: your GPU's
+compute capability, for example `7.5` (RTX 20 series, T4), `8.0` (A100),
+`8.6` (RTX 30 series), `8.9` (RTX 40 series, L4), `9.0` (H100) or `12.0` (RTX
+50 series). Each of `MAX_JOBS` parallel compile jobs needs up to 3 GB of
+memory.
+
+### Install
+
+```shell
+conda create --name mmhuman3d python=3.13 -y
+conda activate mmhuman3d
+
+# a CUDA 13 toolkit, from Conda or one on the system
+conda install -y cuda-toolkit=13.4
+export CUDA_HOME=$CONDA_PREFIX
+
+pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu134
+
+git clone -b modernize-2026 https://github.com/yiluzhou/mmhuman3d.git
+cd mmhuman3d
+export FORCE_CUDA=1
+export TORCH_CUDA_ARCH_LIST="8.6"   # your GPU
+export MAX_JOBS=4                    # parallel compile jobs
+bash .github/workflows/scripts/install_deps.sh
+pip install --no-build-isolation -e .
+```
+
+[install_deps.sh](https://github.com/yiluzhou/mmhuman3d/blob/modernize-2026/.github/workflows/scripts/install_deps.sh)
+builds MMEngine, MMCV, MMDetection and PyTorch3D and installs the other
+requirements; it takes 30 to 60 minutes. To use a CUDA toolkit installed on
+the system instead of Conda's, set `CUDA_HOME` to it and add `$CUDA_HOME/bin`
+to `PATH`. With [uv](https://docs.astral.sh/uv/), create the environment with
+`uv venv --seed --python 3.13` and activate it instead of the two `conda`
+steps.
+
+Then prepare the body models as described in
+[Getting Started](./getting_started.md#body-model-preparation). The official
+SMPL files (`.pkl`) are read directly; the `chumpy` package is not needed.
+
+### What changed from MMHuman3D 0.11
+
+- **Configs** use MMEngine's keys: `train_dataloader`, `val_dataloader`,
+  `test_dataloader`, `optim_wrapper`, `param_scheduler`, `train_cfg`,
+  `val_evaluator` and `test_evaluator` in place of `data`, `optimizer`,
+  `lr_config`, `runner` and `evaluation`. Models, pipelines and datasets are
+  configured as before. Checkpoints of 0.11 load unchanged.
+- **Training** (`tools/train.py`): `--resume [CHECKPOINT]` replaces
+  `--resume-from`, `--cfg-options` replaces `--options`, and the work
+  directory is set with `--work-dir`.
+- **Testing** (`tools/test.py`) computes the ground-truth bodies of the test
+  set in chunks: 3DPW takes less than 8 GB of memory instead of more than 20.
+- **Demos** use MMDetection 3.x, also for tracking (`demo/tracking_cfg`), in
+  place of MMTracking.
+- **CUDA rasterizer:** the optional real-time renderer (`mpr_renderer`) is
+  compiled by `pip install --no-build-isolation -e .` when a GPU is visible.
+
+## Original stack
+
+The rest of this page describes MMHuman3D 0.11 (the `main` branch).
+
+### Requirements
 
 - Linux
 - ffmpeg
@@ -25,7 +109,7 @@ Optional:
 - [MMDETECTION](https://github.com/open-mmlab/mmdetection) (Only for demo.)
 - [MMTRACKING](https://github.com/open-mmlab/mmtracking) (Only for multi-person demo. If you use mmtrack, please install mmcls<0.23.1, mmcv-full>=1.3.17,<1.6.0 for GPU.)
 
-## Prepare environment
+### Prepare environment
 
 a. Create a conda virtual environment and activate it.
 
@@ -97,7 +181,7 @@ echo "import torch;device=torch.device('cuda');\
     print(Torus.verts_padded());"|python
 ```
 
-## Install MMHuman3D
+### Install MMHuman3D
 
 a. Build mmcv-full & mmpose & mmdet & mmtrack
 
@@ -192,7 +276,7 @@ c. Install build requirements and then install mmhuman3d.
 pip install -v -e .  # or "python setup.py develop"
 ```
 
-## A from-scratch setup script
+### A from-scratch setup script
 
 ```shell
 

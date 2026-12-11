@@ -55,7 +55,7 @@ mmhuman3d
 
 ## Inference / Demo
 ### Offline Demo
-We provide a demo script to estimate SMPL parameters for single-person or multi-person from the input image or video with the bounding box detected by MMDetection or MMTracking. With this demo script, you only need to choose a pre-trained model (we currently only support [HMR](https://github.com/open-mmlab/mmhuman3d/tree/main/configs/hmr/), [SPIN](https://github.com/open-mmlab/mmhuman3d/tree/main/configs/spin/), [VIBE](https://github.com/open-mmlab/mmhuman3d/tree/main/configs/vibe/) and [PARE](https://github.com/open-mmlab/mmhuman3d/tree/main/configs/pare/), more SOTA methods will be added in the future) from our model zoo and specify a few arguments, and then you can get the estimated results.
+We provide a demo script to estimate SMPL parameters for single-person or multi-person from the input image or video with the bounding box detected by MMDetection. With this demo script, you only need to choose a pre-trained model (we currently only support [HMR](https://github.com/open-mmlab/mmhuman3d/tree/main/configs/hmr/), [SPIN](https://github.com/open-mmlab/mmhuman3d/tree/main/configs/spin/), [VIBE](https://github.com/open-mmlab/mmhuman3d/tree/main/configs/vibe/) and [PARE](https://github.com/open-mmlab/mmhuman3d/tree/main/configs/pare/), more SOTA methods will be added in the future) from our model zoo and specify a few arguments, and then you can get the estimated results.
 
 Some useful configs are explained here:
 
@@ -102,7 +102,7 @@ python demo/estimate_smpl.py \
     ${MMHUMAN3D_CONFIG_FILE} \
     ${MMHUMAN3D_CHECKPOINT_FILE} \
     --multi_person_demo \
-    --tracking_config ${MMTRACKING_CONFIG_FILE} \
+    --tracking_config ${TRACKING_CONFIG_FILE} \
     --input_path ${VIDEO_PATH_OR_IMG_PATH} \
     [--show_path ${VIS_OUT_PATH}] \
     [--output ${RESULT_OUT_PATH}] \
@@ -156,7 +156,7 @@ python tools/test.py ${CONFIG} --work-dir=${WORK_DIR} ${CHECKPOINT} --metrics=${
 ```
 Example:
 ```shell
-python tools/test.py configs/hmr/resnet50_hmr_pw3d.py --work-dir=work_dirs/hmr work_dirs/hmr/latest.pth --metrics pa-mpjpe mpjpe
+python tools/test.py configs/hmr/resnet50_hmr_pw3d.py --work-dir=work_dirs/hmr work_dirs/hmr/epoch_100.pth --metrics pa-mpjpe mpjpe
 ```
 
 ### Evaluate with slurm
@@ -168,7 +168,7 @@ If you can run MMHuman3D on a cluster managed with [slurm](https://slurm.schedmd
 ```
 Example:
 ```shell
-./tools/slurm_test.sh my_partition test_hmr configs/hmr/resnet50_hmr_pw3d.py work_dirs/hmr work_dirs/hmr/latest.pth 8 --metrics pa-mpjpe mpjpe
+./tools/slurm_test.sh my_partition test_hmr configs/hmr/resnet50_hmr_pw3d.py work_dirs/hmr work_dirs/hmr/epoch_100.pth 8 --metrics pa-mpjpe mpjpe
 ```
 
 
@@ -177,11 +177,12 @@ Example:
 ### Training with a single / multiple GPUs
 
 ```shell
-python tools/train.py ${CONFIG_FILE} ${WORK_DIR} --no-validate
+python tools/train.py ${CONFIG_FILE} --work-dir ${WORK_DIR} --no-validate
 ```
-Example: using 1 GPU to train HMR.
+Example: train HMR on one GPU, and on 8 GPUs.
 ```shell
-python tools/train.py ${CONFIG_FILE} ${WORK_DIR} --gpus 1 --no-validate
+python tools/train.py configs/hmr/resnet50_hmr_pw3d.py --work-dir work_dirs/hmr --no-validate
+./tools/dist_train.sh configs/hmr/resnet50_hmr_pw3d.py work_dirs/hmr 8 --no-validate
 ```
 
 ### Training with Slurm
@@ -193,7 +194,7 @@ If you can run MMHuman3D on a cluster managed with [slurm](https://slurm.schedmd
 ```
 
 Common optional arguments include:
-- `--resume-from ${CHECKPOINT_FILE}`: Resume from a previous checkpoint file.
+- `--resume`: Resume from the last checkpoint in the work directory, or from a given one (`--resume ${CHECKPOINT_FILE}`).
 - `--no-validate`: Whether not to evaluate the checkpoint during training.
 
 Example: using 8 GPUs to train HMR on a slurm cluster.
