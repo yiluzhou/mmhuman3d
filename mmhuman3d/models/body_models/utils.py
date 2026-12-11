@@ -117,17 +117,22 @@ def batch_transform_to_camera_frame(global_orient, transl, pelvis, extrinsic):
     return new_global_orient, new_transl
 
 
-def forward_in_chunks(body_model, chunk_size=512, **kwargs):
+def forward_in_chunks(body_model,
+                      chunk_size=512,
+                      keys=('vertices', 'joints'),
+                      **kwargs):
     """Run a body model on many bodies with bounded memory.
 
     Args:
         body_model (nn.Module): Body model.
         chunk_size (int): Number of bodies computed at a time.
+        keys (tuple[str]): Outputs to keep. The vertices of 35,000 SMPL bodies
+            take 3 GB.
         kwargs (dict): Arguments of the body model. Tensors with one entry for
             each body are split.
 
     Returns:
-        dict[str, torch.Tensor]: ``vertices`` and ``joints`` of all bodies.
+        dict[str, torch.Tensor]: The outputs ``keys`` of all bodies.
     """
     num = max(len(v) for v in kwargs.values() if torch.is_tensor(v))
     outputs = []
@@ -139,6 +144,5 @@ def forward_in_chunks(body_model, chunk_size=512, **kwargs):
                     if torch.is_tensor(v) and len(v) == num else v
                     for k, v in kwargs.items()
                 })
-            outputs.append((output['vertices'], output['joints']))
-    vertices, joints = zip(*outputs)
-    return dict(vertices=torch.cat(vertices), joints=torch.cat(joints))
+            outputs.append([output[key] for key in keys])
+    return {key: torch.cat(v) for key, v in zip(keys, zip(*outputs))}

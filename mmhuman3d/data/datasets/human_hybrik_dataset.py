@@ -292,6 +292,7 @@ class HybrIKHumanImageDataset(BaseDataset, metaclass=ABCMeta):
             pred_beta = torch.FloatTensor(res['betas'])
             pred_output = forward_in_chunks(
                 self.body_model,
+                keys=('vertices', ),
                 betas=pred_beta,
                 body_pose=pred_pose[:, 1:],
                 global_orient=pred_pose[:, 0].unsqueeze(1),
@@ -303,6 +304,7 @@ class HybrIKHumanImageDataset(BaseDataset, metaclass=ABCMeta):
             gt_beta = torch.FloatTensor([gt['beta'] for gt in gts])
             gt_output = forward_in_chunks(
                 self.body_model,
+                keys=('vertices', ),
                 betas=gt_beta,
                 body_pose=gt_pose[:, 3:],
                 global_orient=gt_pose[:, :3])

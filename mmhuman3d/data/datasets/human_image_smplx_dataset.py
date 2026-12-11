@@ -141,7 +141,8 @@ class HumanImageSMPLXDataset(HumanImageDataset):
                             == 'global_orient') and value.shape[-2] != 3:
                         new_value = aa_to_rotmat(new_value)
                     gt_param_dict[key] = new_value
-                gt_output = forward_in_chunks(self.body_model, **gt_param_dict)
+                gt_output = forward_in_chunks(
+                    self.body_model, keys=('vertices', ), **gt_param_dict)
                 gt_vertices = gt_output['vertices'].detach().cpu().numpy(
                 ) * 1000.
 
@@ -182,6 +183,7 @@ class HumanImageSMPLXDataset(HumanImageDataset):
                 gender = torch.Tensor(gender)
                 gt_output = forward_in_chunks(
                     self.body_model,
+                    keys=('joints', ),
                     betas=betas,
                     body_pose=body_pose,
                     global_orient=global_orient,
