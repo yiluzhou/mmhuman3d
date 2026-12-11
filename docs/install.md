@@ -109,7 +109,7 @@ SMPL files (`.pkl`) are read directly; the `chumpy` package is not needed.
   `--resume-from`, `--cfg-options` replaces `--options`, and the work
   directory is set with `--work-dir`.
 - **Testing** (`tools/test.py`) computes the ground-truth bodies of the test
-  set in chunks: 3DPW takes less than 8 GB of memory instead of more than 20.
+  set in chunks: scoring 3DPW takes 2 GB of memory instead of more than 20.
 - **Demos** use MMDetection 3.x, also for tracking (`demo/tracking_cfg`), in
   place of MMTracking.
 - **CUDA rasterizer:** the optional real-time renderer (`mpr_renderer`) is
