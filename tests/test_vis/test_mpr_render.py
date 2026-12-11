@@ -43,6 +43,12 @@ def mock_project_mesh_cuda(*args):
 @surrogate('mmhuman3d.core.renderer.mpr_renderer.cuda.rasterizer.project_mesh')
 @patch('mmhuman3d.core.renderer.mpr_renderer.cuda.rasterizer.project_mesh',
        mock_project_mesh_cuda)
+# rasterizer.py keeps its own references to the CUDA functions, set when it
+# was first imported (by test_realtime_render_cuda when a GPU is visible)
+@patch('mmhuman3d.core.renderer.mpr_renderer.rasterizer.estimate_normals_cuda',
+       mock_estimate_normals_cuda)
+@patch('mmhuman3d.core.renderer.mpr_renderer.rasterizer.project_mesh_cuda',
+       mock_project_mesh_cuda)
 def test_realtime_render():
     # test estimate normals
     from mmhuman3d.core.renderer.mpr_renderer import rasterizer
@@ -113,6 +119,8 @@ def mock_estimate_normals(vertices, faces, pinhole):
 @surrogate('mmhuman3d.core.renderer.mpr_renderer.cuda.rasterizer.project_mesh')
 @patch('mmhuman3d.core.renderer.mpr_renderer.cuda.rasterizer.project_mesh',
        mock_project_mesh_cuda)
+@patch('mmhuman3d.core.renderer.mpr_renderer.smpl_realrender.estimate_normals',
+       mock_estimate_normals)
 def test_smpl_realtime_render():
     from mmhuman3d.core.renderer.mpr_renderer import smpl_realrender
     vertices = torch.ones([6890, 3]).to(device='cpu')

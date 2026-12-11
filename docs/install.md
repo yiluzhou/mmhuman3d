@@ -45,6 +45,10 @@ Checked against MMHuman3D 0.11.0 on Python 3.8, PyTorch 1.12 and MMCV 1.7:
 
 - Training steps of HMR with its discriminator, from the same weights and
   data, give the same losses (to 7 digits).
+- Short HMR trainings (6 epochs on 3DPW sequences, tested on held-out
+  sequences, four seeds per side) reach the same accuracy: PA-MPJPE 76.3 mm
+  on this branch and 75.8 mm on 0.11, a difference smaller than the spread
+  between seeds.
 - Interrupted training resumes exactly (`tools/train.py ... --resume`): an HMR
   training stopped with Ctrl+C, also while it saved a checkpoint, ends with the
   same weights, optimizer state and scores as an uninterrupted one when
@@ -142,7 +146,8 @@ contain.
   place of MMTracking. Tracking (`--multi_person_demo`) also needs
   `pip install motmetrics`.
 - **CUDA rasterizer:** the optional real-time renderer (`mpr_renderer`) is
-  compiled by `pip install --no-build-isolation -e .` when a GPU is visible.
+  compiled by `pip install --no-build-isolation -e .` when a GPU is visible
+  or `FORCE_CUDA=1` is set (as in the steps above and in the Docker image).
 
 ## Original stack
 
