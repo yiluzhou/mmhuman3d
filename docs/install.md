@@ -2,7 +2,7 @@
 
 <!-- TOC -->
 
-- [Python 3.13+ and PyTorch 2.10+ (modernize-2026 branch)](#python-313-and-pytorch-210-modernize-2026-branch)
+- [Python 3.13+ and PyTorch 2.10+ (optimize-2026 branch)](#python-313-and-pytorch-210-optimize-2026-branch)
 - [Original stack](#original-stack)
   - [Requirements](#requirements)
   - [Prepare environment](#prepare-environment)
@@ -11,13 +11,16 @@
 
 <!-- TOC -->
 
-## Python 3.13+ and PyTorch 2.10+ (modernize-2026 branch)
+## Python 3.13+ and PyTorch 2.10+ (optimize-2026 branch)
 
-On the `modernize-2026` branch MMHuman3D is ported from MMCV 1.x to MMEngine
-and MMCV 2.x. It runs on Python 3.13 and 3.14, PyTorch 2.10 to 2.15, CUDA 13,
-NumPy 2 and OpenCV 5. The released MMEngine, MMCV and MMDetection packages do
-not support this stack, so they are built from their `modernize-2026`
-branches; PyTorch3D publishes no packages for it and is built from source.
+On the `optimize-2026` branch MMHuman3D is ported from MMCV 1.x to MMEngine
+and MMCV 2.x, as on `modernize-2026`, and it loads data and tests faster with
+the same results; see [Training and test speed](#training-and-test-speed). It
+runs on Python 3.13 and 3.14, PyTorch 2.10 to 2.15, CUDA 13, NumPy 2 and
+OpenCV 5. The released MMEngine, MMCV and MMDetection packages do not support
+this stack, so MMEngine and MMCV are built from their `optimize-2026` branches
+and MMDetection from `modernize-2026`; PyTorch3D publishes no packages for it
+and is built from source.
 
 Tested combinations (Linux, RTX 3090):
 
@@ -81,7 +84,7 @@ export CUDA_HOME=$CONDA_PREFIX
 
 pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu134
 
-git clone -b modernize-2026 https://github.com/yiluzhou/mmhuman3d.git
+git clone -b optimize-2026 https://github.com/yiluzhou/mmhuman3d.git
 cd mmhuman3d
 export FORCE_CUDA=1
 export TORCH_CUDA_ARCH_LIST="8.6"   # your GPU
@@ -90,7 +93,7 @@ bash .github/workflows/scripts/install_deps.sh
 pip install --no-build-isolation -e .
 ```
 
-[install_deps.sh](https://github.com/yiluzhou/mmhuman3d/blob/modernize-2026/.github/workflows/scripts/install_deps.sh)
+[install_deps.sh](https://github.com/yiluzhou/mmhuman3d/blob/optimize-2026/.github/workflows/scripts/install_deps.sh)
 builds MMEngine, MMCV, MMDetection and PyTorch3D and installs the other
 requirements; it takes 30 to 60 minutes. To use a CUDA toolkit installed on
 the system instead of Conda's, set `CUDA_HOME` to it and add `$CUDA_HOME/bin`
@@ -108,12 +111,12 @@ SMPL files (`.pkl`) are read directly; the `chumpy` package is not needed.
 Only Docker and the NVIDIA driver are needed on the host; GPU access in
 containers needs the
 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
-The [Dockerfile](https://github.com/yiluzhou/mmhuman3d/blob/modernize-2026/docker/Dockerfile)
+The [Dockerfile](https://github.com/yiluzhou/mmhuman3d/blob/optimize-2026/docker/Dockerfile)
 (PyTorch 2.15.0, CUDA 13.4) builds MMHuman3D and its dependencies from their
 branches on GitHub:
 
 ```shell
-git clone -b modernize-2026 https://github.com/yiluzhou/mmhuman3d.git
+git clone -b optimize-2026 https://github.com/yiluzhou/mmhuman3d.git
 cd mmhuman3d
 docker build -t mmhuman3d --build-arg TORCH_CUDA_ARCH_LIST=8.6 docker/   # your GPU
 docker run --gpus all --shm-size=8g -it \
