@@ -35,8 +35,6 @@ def init_model(config, checkpoint=None, device='cuda:0'):
     elif not isinstance(config, mmengine.Config):
         raise TypeError('config must be a filename or Config object, '
                         f'but got {type(config)}')
-    config.data.test.test_mode = True
-
     model = build_architecture(config.model)
     if checkpoint is None:
         try:
@@ -238,7 +236,7 @@ def inference_video_based_model(model,
     """
     cfg = model.cfg
     device = next(model.parameters()).device
-    seq_len = cfg.data.test.seq_len
+    seq_len = cfg.test_dataloader.dataset.seq_len
     mesh_results = []
     # build the data pipeline
     inference_pipeline = Compose(cfg.inference_pipeline)

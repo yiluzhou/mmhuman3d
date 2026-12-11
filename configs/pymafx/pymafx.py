@@ -114,13 +114,15 @@ inference_pipeline = [
     dict(type='Normalize', **img_norm_cfg),
     dict(type='ImageToTensor', keys=['img']),
 ]
-data = dict(
-    samples_per_gpu=48,
-    workers_per_gpu=8,
-    test=dict(
+test_dataloader = dict(
+    batch_size=48,
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(type='DefaultSampler', shuffle=False),
+    dataset=dict(
         type=dataset_type,
+        test_mode=True,
         data_prefix='data',
         pipeline=inference_pipeline,
         img_res=__img_res__,
-        hf_img_size=224),
-)
+        hf_img_size=224))

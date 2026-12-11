@@ -94,11 +94,11 @@ def test_pymafx_inference_with_openpifpaf():
         assert wb_kps['joints2d_rhand'][0].shape == (21, 3)
         assert wb_kps['joints2d_face'][0].shape == (68, 3)
 
-        config['data']['test']['image_folder'] = image_folder
-        config['data']['test']['frames'] = frames
-        config['data']['test']['joints2d'] = joints2d
-        config['data']['test']['wb_kps'] = wb_kps
-        test_dataset = build_dataset(config['data']['test'],
+        config.test_dataloader.dataset['image_folder'] = image_folder
+        config.test_dataloader.dataset['frames'] = frames
+        config.test_dataloader.dataset['joints2d'] = joints2d
+        config.test_dataloader.dataset['wb_kps'] = wb_kps
+        test_dataset = build_dataset(config.test_dataloader.dataset,
                                      dict(test_mode=True))
 
         dataloader = DataLoader(test_dataset, batch_size=1, num_workers=0)

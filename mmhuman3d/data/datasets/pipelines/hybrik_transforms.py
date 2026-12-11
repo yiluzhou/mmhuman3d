@@ -193,6 +193,7 @@ def get_intrinsic_matrix(f, c, inv=False):
     Returns:
         intrinsic matrix (np.ndarray): 3x3 intrinsic matrix or its inverse
     """
+    f, c = np.ravel(f), np.ravel(c)
     intrinsic_metrix = np.zeros((3, 3)).astype(np.float32)
     intrinsic_metrix[0, 0] = f[0]
     intrinsic_metrix[0, 2] = c[0]

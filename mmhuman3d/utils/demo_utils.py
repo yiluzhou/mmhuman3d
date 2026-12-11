@@ -524,79 +524,96 @@ def speed_up_interpolate(selected_frames, speed_up_frames, smpl_poses,
     return smpl_poses, smpl_betas, pred_cams, bboxes_xyxy
 
 
-def process_mmtracking_results(mmtracking_results,
-                               max_track_id,
-                               bbox_thr=None):
-    """Process mmtracking results.
+def process_tracking_results(tracking_results, max_track_id, bbox_thr=None):
+    """Process the tracking results of MMDetection for one frame.
 
     Args:
-        mmtracking_results ([list]): mmtracking_results.
-        bbox_thr (float): threshold for bounding boxes.
+        tracking_results (:obj:`mmdet.structures.TrackDataSample`): Result of
+            :func:`mmdet.apis.inference_mot`.
         max_track_id (int): the maximum track id.
+        bbox_thr (float): threshold for bounding boxes.
+
     Returns:
         person_results ([list]): a list of tracked bounding boxes
         max_track_id (int): the maximum track id.
         instance_num (int): the number of instance.
     """
+    instances = tracking_results[0].pred_track_instances.cpu().numpy()
     person_results = []
-    # 'track_results' is changed to 'track_bboxes'
-    # in https://github.com/open-mmlab/mmtracking/pull/300
-    if 'track_bboxes' in mmtracking_results:
-        tracking_results = mmtracking_results['track_bboxes'][0]
-    elif 'track_results' in mmtracking_results:
-        tracking_results = mmtracking_results['track_results'][0]
-
-    tracking_results = np.array(tracking_results)
-
-    if bbox_thr is not None:
-        assert tracking_results.shape[-1] == 6
-        valid_idx = np.where(tracking_results[:, 5] > bbox_thr)[0]
-        tracking_results = tracking_results[valid_idx]
-
-    for track in tracking_results:
-        person = {}
-        person['track_id'] = int(track[0])
-        if max_track_id < int(track[0]):
-            max_track_id = int(track[0])
-        person['bbox'] = track[1:]
-        person_results.append(person)
-    person_results = sorted(person_results, key=lambda x: x.get('track_id', 0))
-    instance_num = len(person_results)
-    return person_results, max_track_id, instance_num
+    for track_id, bbox, score in zip(instances.instances_id, instances.bboxes,
+                                     instances.scores):
+        if bbox_thr is not None and score <= bbox_thr:
+            continue
+        max_track_id = max(max_track_id, int(track_id))
+        person_results.append(
+            dict(track_id=int(track_id), bbox=np.append(bbox, score)))
+    person_results = sorted(person_results, key=lambda x: x['track_id'])
+    return person_results, max_track_id, len(person_results)
 
 
 def process_mmdet_results(mmdet_results, cat_id=1, bbox_thr=None):
-    """Process mmdet results, and return a list of bboxes.
+    """Process the results of MMDetection, and return a list of bboxes.
 
     Args:
-        mmdet_results (list|tuple): mmdet results.
-        bbox_thr (float): threshold for bounding boxes.
+        mmdet_results (:obj:`mmdet.structures.DetDataSample`): Result of
+            :func:`mmdet.apis.inference_detector` for one image.
         cat_id (int): category id (default: 1 for human)
+        bbox_thr (float): threshold for bounding boxes.
 
     Returns:
-        person_results (list): a list of detected bounding boxes
+        person_results (list): a list of detected bounding boxes, as
+            ``(x1, y1, x2, y2, score)``.
     """
-    if isinstance(mmdet_results, tuple):
-        det_results = mmdet_results[0]
-    else:
-        det_results = mmdet_results
-
-    bboxes = det_results[cat_id - 1]
-
-    person_results = []
-    bboxes = np.array(bboxes)
-
+    instances = mmdet_results.pred_instances.cpu().numpy()
+    keep = instances.labels == cat_id - 1
     if bbox_thr is not None:
-        assert bboxes.shape[-1] == 5
-        valid_idx = np.where(bboxes[:, 4] > bbox_thr)[0]
-        bboxes = bboxes[valid_idx]
+        keep &= instances.scores > bbox_thr
+    bboxes = np.concatenate([instances.bboxes, instances.scores[:, None]], 1)
+    return [dict(bbox=bbox) for bbox in bboxes[keep]]
 
-    for bbox in bboxes:
-        person = {}
-        person['bbox'] = bbox
-        person_results.append(person)
 
-    return person_results
+def assign_track_ids(results, results_last, next_id, min_keypoints=3, thr=0.3):
+    """Give the people of a frame the track ids of the best overlapping people
+    of the last frame, or new ids.
+
+    Args:
+        results (list[dict]): People of the frame, with ``keypoints``
+            (K, 3) and ``bbox`` (x1, y1, x2, y2, score).
+        results_last (list[dict]): People of the last frame, with
+            ``track_id``.
+        next_id (int): Next unused track id.
+        min_keypoints (int): People with fewer confident keypoints get no new
+            id. Default: 3.
+        thr (float): Lowest IoU of a match. Default: 0.3.
+
+    Returns:
+        tuple[list[dict], int]: The people with ``track_id`` (-1 for none),
+            and the next unused track id.
+    """
+    remaining = list(results_last)
+    for res in results:
+        box = res['bbox'][:4]
+        best, best_iou = -1, -1.
+        for k, last in enumerate(remaining):
+            other = last['bbox'][:4]
+            wh = np.minimum(box[2:], other[2:]) - np.maximum(
+                box[:2], other[:2])
+            inter = np.prod(np.clip(wh, 0, None))
+            union = np.prod(box[2:] - box[:2]) + np.prod(
+                other[2:] - other[:2]) - inter
+            iou = inter / max(union, 1e-6)
+            if iou > best_iou:
+                best, best_iou = k, iou
+        if best_iou > thr:
+            res['track_id'] = remaining.pop(best)['track_id']
+        elif np.count_nonzero(res['keypoints'][:, 1]) >= min_keypoints:
+            res['track_id'] = next_id
+            next_id += 1
+        else:
+            res['keypoints'][:, 1] = -10
+            res['bbox'] = res['bbox'] * 0
+            res['track_id'] = -1
+    return results, next_id
 
 
 def prepare_frames(input_path=None):

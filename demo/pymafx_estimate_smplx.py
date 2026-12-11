@@ -22,6 +22,7 @@ from mmhuman3d.data.datasets import build_dataset
 from mmhuman3d.utils.demo_utils import (
     convert_crop_cam_to_orig_img,
     prepare_frames,
+    assign_track_ids,
     process_mmdet_results,
 )
 from mmhuman3d.utils.ffmpeg_utils import video_to_images
@@ -43,11 +44,8 @@ except (ImportError, ModuleNotFoundError):
     has_mmdet = False
 
 try:
-    from mmpose.apis import (
-        get_track_id,
-        inference_top_down_pose_model,
-        init_pose_model,
-    )
+    from mmpose.apis import inference_topdown
+    from mmpose.apis import init_model as init_pose_model
     has_mmpose = True
 except (ImportError, ModuleNotFoundError):
     has_mmpose = False
@@ -55,8 +53,8 @@ except (ImportError, ModuleNotFoundError):
 # yapf: enable
 
 
-def process_tracking_results(tracking_results_all_frames):
-    """Process mmtracking results."""
+def gather_tracking_results(tracking_results_all_frames):
+    """Gather the tracked people of all frames."""
     tracklet = []
     final_results = []
     max_instance = 0
@@ -78,38 +76,38 @@ def prepare_data_with_mmpose_detection(args, frames_iter):
     pose_model = init_pose_model(
         args.pose_config, args.pose_checkpoint, device=args.device.lower())
 
-    dataset = pose_model.cfg.data['test']['type']
-
-    # optional
-    return_heatmap = False
-
-    # e.g. use ('backbone', ) to return backbone feature
-    output_layer_names = None
-
     next_id = 0
     pose_results = []
     all_results = []
     for frame_id, img in tqdm(
-            enumerate(mmcv.track_iter_progress(frames_iter))):
+            enumerate(mmengine.track_iter_progress(frames_iter))):
         pose_results_last = pose_results
         mmdet_results = inference_detector(det_model, img)
 
         # keep the person class bounding boxes.
         person_results = process_mmdet_results(mmdet_results)
 
-        pose_results, returned_outputs = inference_top_down_pose_model(
-            pose_model,
-            img,
-            person_results,
-            bbox_thr=args.mmpose_bbox_thr,
-            format='xyxy',
-            dataset=dataset,
-            return_heatmap=return_heatmap,
-            outputs=output_layer_names)
+        person_results = [
+            res for res in person_results
+            if res['bbox'][4] > args.mmpose_bbox_thr
+        ]
+        pose_results = []
+        if person_results:
+            bboxes = np.stack([res['bbox'] for res in person_results])
+            for bbox, sample in zip(
+                    bboxes,
+                    inference_topdown(pose_model, img, bboxes[:, :4])):
+                pred = sample.pred_instances
+                pose_results.append(
+                    dict(
+                        bbox=bbox,
+                        keypoints=np.concatenate(
+                            [pred.keypoints[0],
+                             pred.keypoint_scores[0][:, None]], 1)))
 
         # get track id for each person instance
-        pose_results, next_id = get_track_id(pose_results, pose_results_last,
-                                             next_id)
+        pose_results, next_id = assign_track_ids(pose_results,
+                                                 pose_results_last, next_id)
         all_results.append(pose_results.copy())
     joints2d = []
     person_id_list = []
@@ -118,7 +116,7 @@ def prepare_data_with_mmpose_detection(args, frames_iter):
         'joints2d_rhand': [],
         'joints2d_face': [],
     }
-    frames_idx, final_results, max_instance = process_tracking_results(
+    frames_idx, final_results, max_instance = gather_tracking_results(
         all_results)
     for results in final_results:
         joints2d.append(results[0]['keypoints'])
@@ -230,11 +228,11 @@ def main(args):
         joints2d, frames, wb_kps, image_folder, max_instance = \
             prepare_data_with_mmpose_detection(args, frames_iter)
 
-    pymafx_config['data']['test']['image_folder'] = image_folder
-    pymafx_config['data']['test']['frames'] = frames
-    pymafx_config['data']['test']['joints2d'] = joints2d
-    pymafx_config['data']['test']['wb_kps'] = wb_kps
-    test_dataset = build_dataset(pymafx_config['data']['test'],
+    pymafx_config.test_dataloader.dataset['image_folder'] = image_folder
+    pymafx_config.test_dataloader.dataset['frames'] = frames
+    pymafx_config.test_dataloader.dataset['joints2d'] = joints2d
+    pymafx_config.test_dataloader.dataset['wb_kps'] = wb_kps
+    test_dataset = build_dataset(pymafx_config.test_dataloader.dataset,
                                  dict(test_mode=True))
     bboxes_cs = test_dataset.bboxes
     frame_ids = test_dataset.frames
@@ -460,7 +458,7 @@ if __name__ == '__main__':
     parser.add_argument(
         '--pose_config',
         default='demo/mmpose_cfg/'
-        'hrnet_w48_coco_wholebody_384x288_dark_plus.py',
+        'hrnet_w48_coco_wholebody_384x288_dark.py',
         help='Config file for pose')
     parser.add_argument(
         '--pose_checkpoint',

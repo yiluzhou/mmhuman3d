@@ -116,7 +116,7 @@ python demo/estimate_smpl.py \
     configs/hmr/resnet50_hmr_pw3d.py \
     data/checkpoints/resnet50_hmr_pw3d.pth \
     --multi_person_demo \
-    --tracking_config demo/mmtracking_cfg/deepsort_faster-rcnn_fpn_4e_mot17-private-half.py \
+    --tracking_config demo/tracking_cfg/deepsort_faster-rcnn_r50_fpn_mot17.py \
     --input_path  demo/resources/multi_person_demo.mp4 \
     --show_path vis_results/multi_person_demo.mp4 \
     --smooth_type savgol \

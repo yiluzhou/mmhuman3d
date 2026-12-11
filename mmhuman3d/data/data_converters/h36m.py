@@ -85,6 +85,7 @@ class H36mCamera():
                              c: List[float],
                              inv: bool = False) -> np.ndarray:
         """Get intrisic matrix (or its inverse) given f and c."""
+        f, c = np.ravel(f), np.ravel(c)
         intrinsic_matrix = np.zeros((3, 3)).astype(np.float32)
         intrinsic_matrix[0, 0] = f[0]
         intrinsic_matrix[0, 2] = c[0]

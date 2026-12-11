@@ -6,6 +6,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 
 import mmcv
+import mmengine
 import numpy as np
 import torch
 
@@ -22,7 +23,7 @@ from mmhuman3d.utils.demo_utils import (
     get_speed_up_interval,
     prepare_frames,
     process_mmdet_results,
-    process_mmtracking_results,
+    process_tracking_results,
     smooth_process,
     speed_up_interpolate,
     speed_up_process,
@@ -38,29 +39,32 @@ except (ImportError, ModuleNotFoundError):
     has_mmdet = False
 
 try:
-    from mmtrack.apis import inference_mot
-    from mmtrack.apis import init_model as init_tracking_model
-    has_mmtrack = True
+    from mmdet.apis import inference_mot, init_track_model
+    has_mmdet_track = True
 except (ImportError, ModuleNotFoundError):
-    has_mmtrack = False
+    has_mmdet_track = False
 
 
 def get_tracking_result(args, frames_iter, mesh_model, extractor):
-    tracking_model = init_tracking_model(
-        args.tracking_config, None, device=args.device.lower())
+    tracking_model = init_track_model(
+        args.tracking_config, device=args.device.lower())
+    # load the detector and the re-identification model named in the config
+    tracking_model.init_weights()
+    tracking_model.to(args.device.lower()).eval()
 
     max_track_id = 0
     max_instance = 0
     result_list = []
     frame_id_list = []
 
-    for i, frame in enumerate(mmcv.track_iter_progress(frames_iter)):
-        mmtracking_results = inference_mot(tracking_model, frame, frame_id=i)
+    for i, frame in enumerate(mmengine.track_iter_progress(frames_iter)):
+        tracking_results = inference_mot(
+            tracking_model, frame, frame_id=i, video_len=len(frames_iter))
 
         # keep the person class bounding boxes.
         result, max_track_id, instance_num = \
-            process_mmtracking_results(
-                mmtracking_results,
+            process_tracking_results(
+                tracking_results,
                 max_track_id=max_track_id,
                 bbox_thr=args.bbox_thr)
 
@@ -96,7 +100,7 @@ def get_detection_result(args, frames_iter, mesh_model, extractor):
         args.det_config, args.det_checkpoint, device=args.device.lower())
     frame_id_list = []
     result_list = []
-    for i, frame in enumerate(mmcv.track_iter_progress(frames_iter)):
+    for i, frame in enumerate(mmengine.track_iter_progress(frames_iter)):
         mmdet_results = inference_detector(person_det_model, frame)
         # keep the person class bounding boxes.
         results = process_mmdet_results(
@@ -149,7 +153,7 @@ def single_person_with_mmdet(args, frames_iter):
         speed_up_frames = (frame_num -
                            1) // speed_up_interval * speed_up_interval
 
-    for i, result in enumerate(mmcv.track_iter_progress(result_list)):
+    for i, result in enumerate(mmengine.track_iter_progress(result_list)):
         frame_id = frame_id_list[i]
         if mesh_model.cfg.model.type == 'VideoBodyModelEstimator':
             if args.speed_up_type:
@@ -293,9 +297,9 @@ def single_person_with_mmdet(args, frames_iter):
             shutil.rmtree(frames_folder)
 
 
-def multi_person_with_mmtracking(args, frames_iter):
+def multi_person_with_tracking(args, frames_iter):
     """Estimate smpl parameters from multi-person
-        images with mmtracking
+        images with MMDetection tracking
     Args:
         args (object):  object of argparse.Namespace.
         frames_iter (np.ndarray,): prepared frames
@@ -321,7 +325,7 @@ def multi_person_with_mmtracking(args, frames_iter):
                            1) // speed_up_interval * speed_up_interval
 
     track_ids_lists = []
-    for i, result in enumerate(mmcv.track_iter_progress(result_list)):
+    for i, result in enumerate(mmengine.track_iter_progress(result_list)):
         frame_id = frame_id_list[i]
         if mesh_model.cfg.model.type == 'VideoBodyModelEstimator':
             if args.speed_up_type:
@@ -490,7 +494,7 @@ def main(args):
     if args.single_person_demo:
         single_person_with_mmdet(args, frames_iter)
     elif args.multi_person_demo:
-        multi_person_with_mmtracking(args, frames_iter)
+        multi_person_with_tracking(args, frames_iter)
     else:
         raise ValueError(
             'Only supports single_person_demo or multi_person_demo')
@@ -587,7 +591,7 @@ if __name__ == '__main__':
         assert args.det_checkpoint is not None
 
     if args.multi_person_demo:
-        assert has_mmtrack, 'Please install mmtrack to run the demo.'
+        assert has_mmdet_track, 'Please install mmdet>=3.1 to run the demo.'
         assert args.tracking_config is not None
 
     main(args)

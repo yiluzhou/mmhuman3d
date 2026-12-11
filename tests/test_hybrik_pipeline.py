@@ -388,7 +388,7 @@ def test_hybrik_pipeline():
     for k in data_keys:
         assert k in results_final
     for k in meta_keys:
-        assert k in results_final['img_metas'].data
+        assert k in results_final['img_metas']
 
 
 def test_human_hybrik_dataset():
