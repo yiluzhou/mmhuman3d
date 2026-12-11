@@ -1393,7 +1393,7 @@ def compute_direction_cameras(
             norm_vec1 = norm_vec(vec1)
             vec2 = torch.Tensor(plane[1]).view(-1, 3)
             norm_vec2 = norm_vec(vec2)
-            norm = torch.cross(norm_vec1, norm_vec2)
+            norm = torch.cross(norm_vec1, norm_vec2, dim=-1)
             normed_norm = norm_vec(norm)
             eye = at + normed_norm * dist
         else:
@@ -1422,7 +1422,7 @@ def compute_direction_cameras(
     y_vec = y_vec - torch.bmm(y_vec.view(-1, 1, 3), z_vec.view(-1, 3, 1)).view(
         -1, 1) * z_vec
     y_vec = norm_vec(y_vec)
-    x_vec = torch.cross(y_vec, z_vec)
+    x_vec = torch.cross(y_vec, z_vec, dim=-1)
     R = torch.cat(
         [x_vec.view(-1, 3, 1),
          y_vec.view(-1, 3, 1),

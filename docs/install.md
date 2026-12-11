@@ -19,7 +19,32 @@ NumPy 2 and OpenCV 5. The released MMEngine, MMCV and MMDetection packages do
 not support this stack, so they are built from their `modernize-2026`
 branches; PyTorch3D publishes no packages for it and is built from source.
 
-CHECKED
+Tested combinations (Linux, RTX 3090):
+
+| Python | PyTorch | torchvision | CUDA |
+| ------ | ------- | ----------- | ---- |
+| 3.13   | 2.15.0  | 0.29.2      | 13.4 |
+| 3.13   | 2.10.0  | 0.25.0      | CPU  |
+| 3.14   | 2.15.0  | 0.29.2      | CPU  |
+
+Checked against MMHuman3D 0.11.0 on Python 3.8, PyTorch 1.12 and MMCV 1.7:
+
+- Four released models give the same results on the 3DPW test set (35,515
+  samples; MPJPE / PA-MPJPE in mm). The predicted joints differ by 0.02 to
+  0.05 mm on average.
+
+  | Model                  | 0.11.0          | This branch     |
+  | ---------------------- | --------------- | --------------- |
+  | HMR                    | 112.341 / 67.531 | 112.342 / 67.532 |
+  | SPIN                   | 94.114 / 57.538  | 94.114 / 57.538  |
+  | HybrIK                 | 81.086 / 49.015  | 81.087 / 49.015  |
+  | PARE (trained on COCO) | 93.426 / 58.783  | 93.429 / 58.783  |
+
+- Training steps of HMR with its discriminator, from the same weights and
+  data, give the same losses (to 7 digits).
+- The unit tests pass with OpenMMLab's test data.
+- The converted training configs have the same models, datasets, optimizers,
+  schedules and metrics as before.
 
 ### Before you start
 

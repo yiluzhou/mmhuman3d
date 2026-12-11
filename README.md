@@ -25,6 +25,11 @@ MMHuman3D is an open-source PyTorch-based codebase for the use of 3D human param
 
 The main branch works with **PyTorch 1.7+**.
 
+**Python 3.13+, PyTorch 2.10+ and CUDA 13:** use the `modernize-2026` branch
+of this fork, which is ported to MMEngine and MMCV 2.x. See
+[Python 3.13+ and PyTorch 2.10+](docs/install.md#python-313-and-pytorch-210-modernize-2026-branch)
+for the installation and what changed.
+
 If you are interested in multi-view motion capture, please refer to [XRMoCap](https://github.com/openxrlab/xrmocap) for more details.
 
 https://user-images.githubusercontent.com/62529255/144362861-e794b404-c48f-4ebe-b4de-b91c3fbbaa3b.mp4
