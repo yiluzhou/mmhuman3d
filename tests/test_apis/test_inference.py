@@ -2,6 +2,7 @@ import mmengine
 import numpy as np
 import pytest
 import torch
+from mmengine.structures import BaseDataElement, InstanceData
 
 from mmhuman3d.apis import (
     feature_extract,
@@ -10,13 +11,14 @@ from mmhuman3d.apis import (
     init_model,
 )
 from mmhuman3d.utils.demo_utils import (
+    assign_track_ids,
     convert_crop_cam_to_orig_img,
     convert_verts_to_cam_coord,
     extract_feature_sequence,
     get_speed_up_interval,
     prepare_frames,
     process_mmdet_results,
-    process_mmtracking_results,
+    process_tracking_results,
     smooth_process,
     speed_up_process,
 )
@@ -69,14 +71,17 @@ def test_inference_video_based_model():
 
 
 def test_process_mmdet_results():
-    det_results = [[np.array([0, 0, 100, 100, 0.99])]]
-    det_mask_results = None
-
-    _ = process_mmdet_results(
-        mmdet_results=(det_results, det_mask_results), cat_id=1, bbox_thr=0.9)
-
-    _ = process_mmdet_results(
-        mmdet_results=det_results, cat_id=1, bbox_thr=0.9)
+    result = BaseDataElement(
+        pred_instances=InstanceData(
+            bboxes=torch.tensor([[0., 0, 100, 100], [0, 0, 50, 50],
+                                 [0, 0, 20, 20]]),
+            scores=torch.tensor([0.99, 0.5, 0.99]),
+            labels=torch.tensor([0, 0, 1])))
+    persons = process_mmdet_results(result, cat_id=1, bbox_thr=0.9)
+    assert len(persons) == 1
+    np.testing.assert_allclose(persons[0]['bbox'], [0, 0, 100, 100, 0.99])
+    assert len(process_mmdet_results(result, cat_id=1)) == 2
+    assert process_mmdet_results(result, cat_id=1, bbox_thr=0.999) == []
 
 
 def test_convert_crop_cam_to_orig_img():
@@ -105,16 +110,29 @@ def test_prepare_frames():
     prepare_frames(image_folder)
 
 
-def test_process_mmtracking_results():
-    track_bboxes = {
-        'track_bboxes': [[np.array([1, 0, 0, 100, 100, 0.99])]],
-    }
-    process_mmtracking_results(track_bboxes, max_track_id=0, bbox_thr=0.9)
+def test_process_tracking_results():
+    frame = BaseDataElement(
+        pred_track_instances=InstanceData(
+            bboxes=torch.tensor([[0., 0, 100, 100], [0, 0, 50, 50]]),
+            scores=torch.tensor([0.99, 0.95]),
+            instances_id=torch.tensor([3, 1])))
+    persons, max_track_id, num = process_tracking_results(
+        [frame], max_track_id=0, bbox_thr=0.9)
+    assert [p['track_id'] for p in persons] == [1, 3]
+    assert max_track_id == 3 and num == 2
 
-    person_results = {
-        'track_results': [[np.array([1, 0, 0, 100, 100, 0.99])]],
-    }
-    process_mmtracking_results(person_results, max_track_id=0, bbox_thr=0.9)
+
+def test_assign_track_ids():
+
+    def person(x):
+        return dict(
+            bbox=np.array([x, 0, x + 10, 10, 1.]), keypoints=np.ones((17, 3)))
+
+    first, next_id = assign_track_ids([person(0), person(50)], [], 0)
+    assert [p['track_id'] for p in first] == [0, 1] and next_id == 2
+    second, next_id = assign_track_ids(
+        [person(51), person(1), person(200)], first, next_id)
+    assert [p['track_id'] for p in second] == [1, 0, 2] and next_id == 3
 
 
 def test_expose_inference_image_based_model():

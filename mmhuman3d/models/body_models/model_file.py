@@ -61,6 +61,5 @@ def load_smpl_struct(model_path, gender='neutral'):
     """
     if osp.isdir(model_path):
         model_path = osp.join(model_path, f'SMPL_{gender.upper()}.pkl')
-    if not osp.exists(model_path):
-        raise FileNotFoundError(f'Path {model_path} does not exist!')
+    assert osp.exists(model_path), f'Path {model_path} does not exist!'
     return Struct(**load_model_file(model_path))

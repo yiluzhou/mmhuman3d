@@ -1,7 +1,10 @@
 import argparse
 
 import mmengine
+import pytest
 import torch
+pytest.importorskip('openpifpaf')
+
 from demo.pymafx_estimate_smplx import prepare_data_with_pifpaf_detection
 from openpifpaf import decoder as ppdecoder
 from openpifpaf import network as ppnetwork

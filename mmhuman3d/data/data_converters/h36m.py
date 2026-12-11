@@ -85,7 +85,6 @@ class H36mCamera():
                              c: List[float],
                              inv: bool = False) -> np.ndarray:
         """Get intrisic matrix (or its inverse) given f and c."""
-        f, c = np.ravel(f), np.ravel(c)
         intrinsic_matrix = np.zeros((3, 3)).astype(np.float32)
         intrinsic_matrix[0, 0] = f[0]
         intrinsic_matrix[0, 2] = c[0]
@@ -122,13 +121,13 @@ class H36mCamera():
         T *= 0.001
 
         # intrinsics
-        c = metadata_slice[8:10, None]
-        f = metadata_slice[6:8, None]
+        c = metadata_slice[8:10]
+        f = metadata_slice[6:8]
         K = self.get_intrinsic_matrix(f, c)
 
         # distortion
-        k = metadata_slice[10:13, None]
-        p = metadata_slice[13:15, None]
+        k = metadata_slice[10:13]
+        p = metadata_slice[13:15]
 
         w = self.image_sizes[self.camera_ids[camera]]['width']
         h = self.image_sizes[self.camera_ids[camera]]['height']

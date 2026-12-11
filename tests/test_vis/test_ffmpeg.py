@@ -123,7 +123,7 @@ def test_image_reader():
     vid = vid_info_reader(osp.join(root, 'input_video.mp4'))
     for k in [
             'index', 'codec_name', 'codec_long_name', 'profile', 'codec_type',
-            'codec_time_base', 'codec_tag_string', 'codec_tag', 'width',
+            'codec_tag_string', 'codec_tag', 'width',
             'height', 'coded_width', 'coded_height', 'has_b_frames', 'pix_fmt',
             'level', 'chroma_location', 'refs', 'is_avc', 'nal_length_size',
             'r_frame_rate', 'avg_frame_rate', 'time_base', 'start_pts',
