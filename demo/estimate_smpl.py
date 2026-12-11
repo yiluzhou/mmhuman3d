@@ -9,6 +9,7 @@ import mmcv
 import mmengine
 import numpy as np
 import torch
+from mmengine.registry import DefaultScope
 
 from mmhuman3d.apis import (
     feature_extract,
@@ -40,16 +41,19 @@ except (ImportError, ModuleNotFoundError):
 
 try:
     from mmdet.apis import inference_mot, init_track_model
+    from mmdet.utils import register_all_modules as register_mmdet_modules
     has_mmdet_track = True
 except (ImportError, ModuleNotFoundError):
     has_mmdet_track = False
 
 
 def get_tracking_result(args, frames_iter, mesh_model, extractor):
-    tracking_model = init_track_model(
-        args.tracking_config, device=args.device.lower())
-    # load the detector and the re-identification model named in the config
-    tracking_model.init_weights()
+    register_mmdet_modules(init_default_scope=False)
+    with DefaultScope.overwrite_default_scope('mmdet'):
+        tracking_model = init_track_model(
+            args.tracking_config, device=args.device.lower())
+        # load the detector and the re-identification model named in the config
+        tracking_model.init_weights()
     tracking_model.to(args.device.lower()).eval()
 
     max_track_id = 0
@@ -58,8 +62,9 @@ def get_tracking_result(args, frames_iter, mesh_model, extractor):
     frame_id_list = []
 
     for i, frame in enumerate(mmengine.track_iter_progress(frames_iter)):
-        tracking_results = inference_mot(
-            tracking_model, frame, frame_id=i, video_len=len(frames_iter))
+        with DefaultScope.overwrite_default_scope('mmdet'):
+            tracking_results = inference_mot(
+                tracking_model, frame, frame_id=i, video_len=len(frames_iter))
 
         # keep the person class bounding boxes.
         result, max_track_id, instance_num = \
