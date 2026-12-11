@@ -1,3 +1,5 @@
+import os
+
 from setuptools import find_packages, setup
 
 try:
@@ -26,7 +28,7 @@ def get_version():
 def get_extensions():
     extensions = []
     try:
-        if torch.cuda.is_available():
+        if os.getenv('FORCE_CUDA', '0') == '1' or torch.cuda.is_available():
             ext_ops = CUDAExtension(
                 'mmhuman3d.core.renderer.mpr_renderer.cuda.rasterizer',  # noqa: E501
                 [

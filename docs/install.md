@@ -139,7 +139,8 @@ contain.
   place of MMTracking. Tracking (`--multi_person_demo`) also needs
   `pip install motmetrics`.
 - **CUDA rasterizer:** the optional real-time renderer (`mpr_renderer`) is
-  compiled by `pip install --no-build-isolation -e .` when a GPU is visible.
+  compiled by `pip install --no-build-isolation -e .` when a GPU is visible
+  or `FORCE_CUDA=1` is set (as in the steps above and in the Docker image).
 
 ## Original stack
 
