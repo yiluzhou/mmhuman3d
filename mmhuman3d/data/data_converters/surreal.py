@@ -229,7 +229,7 @@ class SurrealConverter(BaseModeConverter):
                     # store the data
                     image_path_.append(image_path)
                     video_path_.append(vid_path)
-                    meta['gender'].append(int(gender[idx]))
+                    meta['gender'].append(int(gender[idx].item()))
                     keypoints2d_.append(keypoints2d)
                     keypoints3d_.append(keypoints3d)
                     bbox_xywh_.append(bbox_xywh)
