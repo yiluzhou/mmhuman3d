@@ -103,6 +103,26 @@ Then prepare the body models as described in
 [Getting Started](./getting_started.md#body-model-preparation). The official
 SMPL files (`.pkl`) are read directly; the `chumpy` package is not needed.
 
+### Docker
+
+Only Docker and the NVIDIA driver are needed on the host; GPU access in
+containers needs the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+The [Dockerfile](https://github.com/yiluzhou/mmhuman3d/blob/modernize-2026/docker/Dockerfile)
+(PyTorch 2.15.0, CUDA 13.4) builds MMHuman3D and its dependencies from their
+branches on GitHub:
+
+```shell
+git clone -b modernize-2026 https://github.com/yiluzhou/mmhuman3d.git
+cd mmhuman3d
+docker build -t mmhuman3d --build-arg TORCH_CUDA_ARCH_LIST=8.6 docker/   # your GPU
+docker run --gpus all --shm-size=8g -it \
+    -v /path/to/data:/mmhuman3d/data mmhuman3d
+```
+
+`/path/to/data` holds the body models and datasets, which the image does not
+contain.
+
 ### What changed from MMHuman3D 0.11
 
 - **Configs** use MMEngine's keys: `train_dataloader`, `val_dataloader`,
