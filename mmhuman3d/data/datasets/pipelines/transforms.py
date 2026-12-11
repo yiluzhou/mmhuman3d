@@ -680,6 +680,19 @@ class RandomChannelNoise:
     def __init__(self, noise_factor=0.4):
         self.noise_factor = noise_factor
 
+    @staticmethod
+    def _scale(img, factors):
+        """Multiply the channels of an image.
+
+        For 8-bit images the 256 possible results of each channel are computed
+        once and looked up, which gives the same values faster.
+        """
+        if img.dtype != np.uint8 or img.ndim != 3 or img.shape[2] != 3:
+            return cv2.multiply(img, factors)
+        levels = np.arange(256, dtype=np.uint8).reshape(16, 16, 1)
+        table = cv2.multiply(np.repeat(levels, 3, axis=2), factors)
+        return cv2.LUT(img, table.reshape(256, 1, 3))
+
     def __call__(self, results):
         """Perform data augmentation with random channel noise."""
         img = results['img']
@@ -688,15 +701,10 @@ class RandomChannelNoise:
         # in the area [1-self.noise_factor, 1+self.noise_factor]
         pn = np.random.uniform(1 - self.noise_factor, 1 + self.noise_factor,
                                (1, 3))
-        img = cv2.multiply(img, pn)
-
-        results['img'] = img
+        results['img'] = self._scale(img, pn)
 
         if 'ori_img' in results:
-            img = results['ori_img']
-            img = cv2.multiply(img, pn)
-
-            results['ori_img'] = img
+            results['ori_img'] = self._scale(results['ori_img'], pn)
 
         return results
 
@@ -750,6 +758,8 @@ class MeshAffine:
             self.image_size = img_res
         else:
             self.image_size = np.array([img_res, img_res])
+        # set to False by Compose when the pipeline does not use `ori_img`
+        self.keep_ori_img = True
 
     def __call__(self, results):
         c = results['center']
@@ -762,11 +772,11 @@ class MeshAffine:
         if 'img' in results:
             img = results['img']
 
-            # img before affine
-            ori_img = img.copy()
             results['crop_transform'] = trans
-            results['ori_img'] = ori_img
-            results['img_fields'] = ['img', 'ori_img']
+            if self.keep_ori_img:
+                # img before affine
+                results['ori_img'] = img.copy()
+                results['img_fields'] = ['img', 'ori_img']
 
             img = cv2.warpAffine(
                 img,
