@@ -127,7 +127,7 @@ class BodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
         set_requires_grad(self.body_model_train, False)
         set_requires_grad(self.body_model_test, False)
 
-    def train_step(self, data_batch, optimizer, **kwargs):
+    def train_step(self, data_batch, optim_wrapper, **kwargs):
         """Train step function.
 
         In this function, the detector will finish the train step following
@@ -141,7 +141,7 @@ class BodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
         iterations for discriminator.
         Args:
             data_batch (torch.Tensor): Batch of data as input.
-            optimizer (:obj:`mmengine.optim.OptimWrapperDict`): Optimizer
+            optim_wrapper (:obj:`mmengine.optim.OptimWrapperDict`): Optimizer
                 wrappers of the submodules, by name.
         Returns:
             dict[str, float]: The losses for the logger.
@@ -163,7 +163,7 @@ class BodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
 
         # optimize discriminator (if have)
         if self.disc is not None:
-            self.optimize_discrinimator(predictions, data_batch, optimizer)
+            self.optimize_discrinimator(predictions, data_batch, optim_wrapper)
 
         if self.registration is not None:
             targets = self.run_registration(predictions, targets)
@@ -178,11 +178,11 @@ class BodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
         # zero the gradients instead of removing them: the discriminator gets
         # no gradient from this loss, and its optimizer step below continues
         # with the running averages, as with the PyTorch 1.x default
-        for key in optimizer.keys():
-            optimizer[key].zero_grad(set_to_none=False)
+        for key in optim_wrapper.keys():
+            optim_wrapper[key].zero_grad(set_to_none=False)
         loss.backward()
-        for key in optimizer.keys():
-            optimizer[key].step()
+        for key in optim_wrapper.keys():
+            optim_wrapper[key].step()
 
         return log_vars
 

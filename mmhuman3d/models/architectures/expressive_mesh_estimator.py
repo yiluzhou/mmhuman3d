@@ -194,12 +194,12 @@ class SMPLXBodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
         set_requires_grad(self.body_model_train, False)
         set_requires_grad(self.body_model_test, False)
 
-    def train_step(self, data_batch, optimizer, **kwargs):
+    def train_step(self, data_batch, optim_wrapper, **kwargs):
         """Train step function.
 
         Args:
             data_batch (torch.Tensor): Batch of data as input.
-            optimizer (:obj:`mmengine.optim.OptimWrapperDict`): Optimizer
+            optim_wrapper (:obj:`mmengine.optim.OptimWrapperDict`): Optimizer
                 wrappers of the submodules, by name.
         Returns:
             dict[str, float]: The losses for the logger.
@@ -240,51 +240,51 @@ class SMPLXBodyModelEstimator(BaseArchitecture, metaclass=ABCMeta):
 
         loss, log_vars = self._parse_losses(losses)
         if self.backbone is not None:
-            optimizer['backbone'].zero_grad(set_to_none=False)
+            optim_wrapper['backbone'].zero_grad(set_to_none=False)
         if self.neck is not None:
-            optimizer['neck'].zero_grad(set_to_none=False)
+            optim_wrapper['neck'].zero_grad(set_to_none=False)
         if self.head is not None:
-            optimizer['head'].zero_grad(set_to_none=False)
+            optim_wrapper['head'].zero_grad(set_to_none=False)
 
         if self.apply_hand_model:
             if self.hand_backbone is not None:
-                optimizer['hand_backbone'].zero_grad(set_to_none=False)
+                optim_wrapper['hand_backbone'].zero_grad(set_to_none=False)
             if self.hand_neck is not None:
-                optimizer['hand_neck'].zero_grad(set_to_none=False)
+                optim_wrapper['hand_neck'].zero_grad(set_to_none=False)
             if self.hand_head is not None:
-                optimizer['hand_head'].zero_grad(set_to_none=False)
+                optim_wrapper['hand_head'].zero_grad(set_to_none=False)
 
         if self.apply_face_model:
             if self.face_backbone is not None:
-                optimizer['face_backbone'].zero_grad(set_to_none=False)
+                optim_wrapper['face_backbone'].zero_grad(set_to_none=False)
             if self.face_neck is not None:
-                optimizer['face_neck'].zero_grad(set_to_none=False)
+                optim_wrapper['face_neck'].zero_grad(set_to_none=False)
             if self.face_head is not None:
-                optimizer['face_head'].zero_grad(set_to_none=False)
+                optim_wrapper['face_head'].zero_grad(set_to_none=False)
 
         loss.backward()
         if self.backbone is not None:
-            optimizer['backbone'].step()
+            optim_wrapper['backbone'].step()
         if self.neck is not None:
-            optimizer['neck'].step()
+            optim_wrapper['neck'].step()
         if self.head is not None:
-            optimizer['head'].step()
+            optim_wrapper['head'].step()
 
         if self.apply_hand_model:
             if self.hand_backbone is not None:
-                optimizer['hand_backbone'].step()
+                optim_wrapper['hand_backbone'].step()
             if self.hand_neck is not None:
-                optimizer['hand_neck'].step()
+                optim_wrapper['hand_neck'].step()
             if self.hand_head is not None:
-                optimizer['hand_head'].step()
+                optim_wrapper['hand_head'].step()
 
         if self.apply_face_model:
             if self.face_backbone is not None:
-                optimizer['face_backbone'].step()
+                optim_wrapper['face_backbone'].step()
             if self.face_neck is not None:
-                optimizer['face_neck'].step()
+                optim_wrapper['face_neck'].step()
             if self.face_head is not None:
-                optimizer['face_head'].step()
+                optim_wrapper['face_head'].step()
 
         return log_vars
 
